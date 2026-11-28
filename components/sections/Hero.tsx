@@ -41,11 +41,26 @@ export default function Hero() {
       id="hero"
       className="relative min-h-screen flex flex-col overflow-hidden bg-charcoal"
     >
+      {/* Ambient glow */}
+      <div className="absolute -top-40 -right-32 w-[34rem] h-[34rem] bg-crimson/25 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute top-1/2 -left-32 w-96 h-96 bg-sand/15 rounded-full blur-[110px] pointer-events-none" />
+
+      {/* Dot texture */}
+      <div
+        className="absolute inset-0 opacity-[0.06] pointer-events-none"
+        style={{ backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)", backgroundSize: "28px 28px" }}
+      />
 
       <div className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 lg:pt-32 pb-12 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
 
         {/* Left: Text */}
         <div className="order-2 lg:order-1">
+
+          {/* Eyebrow */}
+          <div className="hero-badge label-tag-dark mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-sand" />
+            Houston · Pop-Up Workshop
+          </div>
 
           {/* Headline */}
           <div className="hero-headline">
@@ -107,9 +122,11 @@ export default function Hero() {
 
         {/* Right: Photo */}
         <div className="hero-image relative order-1 lg:order-2 max-w-xs mx-auto w-full lg:max-w-none">
+          <div className="absolute -inset-8 bg-crimson/20 rounded-[2.5rem] blur-3xl pointer-events-none" />
+
           <div className="absolute -inset-3 border-2 border-crimson/40 rounded-3xl" />
 
-          <div className="relative rounded-2xl overflow-hidden bg-sand/20 aspect-[3/4]">
+          <div className="relative rounded-2xl overflow-hidden bg-sand/20 aspect-[3/4] shadow-crimson-glow-lg">
             <Image
               src="/michaela-skate.webp"
               alt="Michaela skating, Houston Skate Project"
@@ -123,6 +140,11 @@ export default function Hero() {
           <div className="float-up absolute -top-4 -left-4 bg-sand text-charcoal rounded-2xl px-4 py-3 shadow-warm-lg">
             <div className="font-display text-2xl leading-none">7+</div>
             <div className="text-xs font-bold uppercase tracking-wide leading-none mt-0.5">Yrs Experience</div>
+          </div>
+
+          <div className="float-down absolute -bottom-4 -right-4 bg-charcoal text-white rounded-2xl px-4 py-3 shadow-warm-lg border border-white/10">
+            <div className="font-script text-xl text-sand leading-none">All levels</div>
+            <div className="text-[10px] font-bold uppercase tracking-wide leading-none mt-1 text-white/70">welcome</div>
           </div>
         </div>
       </div>
