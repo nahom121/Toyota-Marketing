@@ -150,7 +150,7 @@ export default function Hero() {
           {/* Eyebrow */}
           <div className="hero-badge label-tag-dark mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-sand" />
-            🎄 Last Pop-Up of 2026
+            Houston · Pop-Up Workshop
           </div>
 
           {/* Headline */}
@@ -168,19 +168,11 @@ export default function Hero() {
           </div>
 
           {/* Subhead */}
-          <p className="hero-sub text-white/70 text-lg leading-relaxed mt-6 mb-5 max-w-lg">
+          <p className="hero-sub text-white/70 text-lg leading-relaxed mt-6 mb-8 max-w-lg">
             Every style. Every story. Every level. This is one floor where{" "}
             <span className="text-white font-medium">everybody belongs</span>{" "}
             and nobody gets left behind.
           </p>
-
-          {/* Festive callout */}
-          <div className="hero-sub inline-flex items-center gap-2 bg-forest/20 border border-forest/40 rounded-full px-4 py-2 mb-8">
-            <Snowflake className="w-4 h-4 text-sand shrink-0" />
-            <span className="text-sand text-sm font-bold uppercase tracking-wide">
-              Close out 2026 with us — then start your skate journey in January
-            </span>
-          </div>
 
           {/* CTAs */}
           <div className="hero-ctas flex flex-col sm:flex-row gap-4 mb-12">
@@ -199,7 +191,7 @@ export default function Hero() {
             </div>
           ) : (
             <div className="hero-countdown">
-              <p className="text-white/40 text-xs uppercase tracking-widest mb-3">Last pop-up of 2026 starts in</p>
+              <p className="text-white/40 text-xs uppercase tracking-widest mb-3">Next pop-up starts in</p>
               <div className="grid grid-cols-4 gap-3 max-w-xs">
                 {[
                   { value: days, label: "Days" },
