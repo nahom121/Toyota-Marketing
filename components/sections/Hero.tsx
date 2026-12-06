@@ -159,16 +159,11 @@ export default function Hero() {
           </div>
 
           {/* Subhead */}
-          <p className="hero-sub text-white/70 text-lg leading-relaxed mt-6 mb-4 max-w-lg">
+          <p className="hero-sub text-white/70 text-lg leading-relaxed mt-6 mb-8 max-w-lg">
             Every style. Every story. Every level. This is one floor where{" "}
             <span className="text-white font-medium">everybody belongs</span>{" "}
-            and nobody gets left behind.
-          </p>
-
-          {/* Festive note — plain text, not a pill, so it never reads as a second button */}
-          <p className="hero-sub flex items-start gap-2 text-sand/90 text-sm font-medium italic max-w-md mb-8">
-            <Snowflake className="w-4 h-4 shrink-0 mt-0.5" />
-            Close out 2026 with us, then start your skate journey in January.
+            and nobody gets left behind. Close out 2026 with us, then start your{" "}
+            <span className="text-sand font-medium">skate journey in January</span>.
           </p>
 
           {/* CTAs */}
