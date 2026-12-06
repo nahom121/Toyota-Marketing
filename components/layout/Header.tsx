@@ -11,28 +11,25 @@ const navLinks = [
   { label: "Contact Us", href: "#contact" },
 ];
 
-// Two strands dangling from the bottom edge of the "EST. 2026" bar, pinned
-// to the very top of the page (not the hero section) since the bar itself
-// is fixed. The second strand uses a different phase/amplitude so the two
-// wires naturally cross rather than running parallel.
+// Lights dangling from the bottom edge of the "EST. 2026" bar, pinned to the
+// very top of the page (not the hero section) since the bar itself is fixed.
 const WIRE_WIDTH = 1000;
 const WIRE_VIEW_HEIGHT = 26;
-const makeStrand = (ampl: number, freq: number, phase: number, drops: number[]) => {
-  const y = (t: number) => 2 + ampl * Math.sin(t * Math.PI * freq + phase);
-  const path = Array.from({ length: 81 }, (_, i) => {
-    const t = i / 80;
-    return `${i === 0 ? "M" : "L"}${(t * WIRE_WIDTH).toFixed(1)},${y(t).toFixed(1)}`;
-  }).join(" ");
-  const bulbs = drops.map((drop, i) => {
-    const t = i / (drops.length - 1);
-    const y0 = y(t);
-    return { x: t * WIRE_WIDTH, y0, y1: y0 + drop };
-  });
-  return { path, bulbs };
-};
-const STRAND_A = makeStrand(1.5, 6, 0, [7, 13, 6, 15, 8, 12, 5, 14, 7, 12, 6, 15, 8, 11, 5, 13, 7]);
-const STRAND_B = makeStrand(2.2, 4.5, 1.2, [10, 6, 14, 8, 16, 7, 11, 5, 15, 9, 13, 6, 10]);
-const BULB_COLORS = ["#8B3039", "#203D30", "#CDA66D"];
+const wireY = (t: number) => 2 + 1.5 * Math.sin(t * Math.PI * 6);
+const WIRE_PATH = Array.from({ length: 81 }, (_, i) => {
+  const t = i / 80;
+  const x = t * WIRE_WIDTH;
+  const y = wireY(t);
+  return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+}).join(" ");
+const DROP_LENGTHS = [7, 13, 6, 15, 8, 12, 5, 14, 7, 12, 6, 15, 8, 11, 5, 13, 7];
+const HANGING_LIGHTS = DROP_LENGTHS.map((drop, i) => {
+  const t = i / (DROP_LENGTHS.length - 1);
+  const x = t * WIRE_WIDTH;
+  const y0 = wireY(t);
+  return { x, y0, y1: y0 + drop };
+});
+const BULB_COLORS = ["#8B5E3C", "#2D5A3D", "#D4A86A"];
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -59,34 +56,30 @@ export default function Header() {
         </span>
       </div>
 
-      {/* Two crossing strands of lights dangling from the bottom of the top bar */}
-      <div className="fixed top-[30px] left-0 right-0 z-[60] h-7 pointer-events-none">
+      {/* Lights dangling from the bottom of the top bar, pinned to the page */}
+      <div className="fixed top-[30px] left-0 right-0 z-[60] h-6 pointer-events-none">
         <svg viewBox={`0 0 ${WIRE_WIDTH} ${WIRE_VIEW_HEIGHT}`} preserveAspectRatio="none" className="w-full h-full overflow-visible">
-          {[STRAND_A, STRAND_B].map((strand, s) => (
-            <g key={s}>
-              <path d={strand.path} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
-              {strand.bulbs.map((b, i) => {
-                const color = BULB_COLORS[(i + s) % BULB_COLORS.length];
-                return (
-                  <g key={i}>
-                    <line x1={b.x} y1={b.y0} x2={b.x} y2={b.y1} stroke="rgba(255,255,255,0.3)" strokeWidth="1" />
-                    <circle
-                      cx={b.x}
-                      cy={b.y1}
-                      r="4.2"
-                      fill={color}
-                      className="twinkle-light"
-                      style={{ animationDelay: `${(i + s * 2) * 0.22}s`, filter: `drop-shadow(0 0 4px ${color})` }}
-                    />
-                  </g>
-                );
-              })}
+          <path d={WIRE_PATH} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
+          {HANGING_LIGHTS.map((b, i) => (
+            <g key={i}>
+              <line x1={b.x} y1={b.y0} x2={b.x} y2={b.y1} stroke="rgba(255,255,255,0.3)" strokeWidth="1" />
+              <circle
+                cx={b.x}
+                cy={b.y1}
+                r="4.5"
+                fill={BULB_COLORS[i % BULB_COLORS.length]}
+                className="twinkle-light"
+                style={{ animationDelay: `${i * 0.22}s`, filter: `drop-shadow(0 0 4px ${BULB_COLORS[i % BULB_COLORS.length]})` }}
+              />
             </g>
           ))}
         </svg>
       </div>
 
-      <header
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
         className={`fixed top-[30px] left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
             ? "bg-cream/95 backdrop-blur-md shadow-warm border-b border-charcoal/10"
@@ -128,7 +121,7 @@ export default function Header() {
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       <AnimatePresence>
         {mobileOpen && (

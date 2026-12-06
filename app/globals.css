@@ -94,18 +94,13 @@ body {
   50%       { transform: scale(1.05) rotate(-10deg); }
 }
 
-/* Above-the-fold hero content renders visible immediately (no opacity:0
-   starting state, no multi-hundred-ms delays) — the old staggered fadeUp
-   sequence made the page look unfinished on first load, popping each
-   element in one at a time over ~1.5s. A single quick, near-simultaneous
-   fade is enough to avoid a hard pop without delaying visibility. */
-.hero-badge    { animation: fadeIn 0.3s ease-out both; }
-.hero-headline { animation: fadeIn 0.3s ease-out both; }
-.hero-sub      { animation: fadeIn 0.3s ease-out both; }
-.hero-ctas     { animation: fadeIn 0.3s ease-out both; }
-.hero-countdown{ animation: fadeIn 0.3s ease-out both; }
-.hero-image    { animation: fadeIn 0.3s ease-out both; }
-.hero-scroll   { animation: fadeIn 0.3s ease-out 0.2s both; }
+.hero-badge    { animation: fadeUp 0.5s ease-out 0.1s both; }
+.hero-headline { animation: fadeUp 0.7s ease-out 0.2s both; }
+.hero-sub      { animation: fadeUp 0.5s ease-out 0.4s both; }
+.hero-ctas     { animation: fadeUp 0.5s ease-out 0.5s both; }
+.hero-countdown{ animation: fadeUp 0.5s ease-out 0.65s both; }
+.hero-image    { animation: slideRight 0.9s ease-out 0.3s both; }
+.hero-scroll   { animation: fadeIn 0.5s ease-out 1.5s both; }
 .float-up      { animation: floatUp 3s ease-in-out infinite; }
 .float-down    { animation: floatDown 3.5s ease-in-out 0.5s infinite; }
 .bounce-slow   { animation: bounce 1.5s ease-in-out infinite; }
@@ -184,14 +179,5 @@ body {
 
   .divider-sand {
     @apply w-16 h-1 bg-sand rounded-full;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
   }
 }

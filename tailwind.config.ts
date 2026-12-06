@@ -30,16 +30,6 @@ const config: Config = {
           light: "#A67448",
         },
         forest: "#2D5A3D",
-        // Seasonal palette (Christmas theme) — namespaced under "xmas" so
-        // it's easy to find and strip out in January without touching the
-        // core brand colors above.
-        xmas: {
-          holly: "#203D30",
-          cranberry: "#8B3039",
-          gold: "#CDA66D",
-          ivory: "#F3EAD6",
-          brown: "#856044",
-        },
         ink: {
           primary: "#1C1C1C",
           secondary: "#4A4A4A",
