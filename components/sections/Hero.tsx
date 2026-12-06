@@ -2,19 +2,51 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ChevronDown, Snowflake } from "lucide-react";
+import { ChevronDown, Snowflake, Sparkle, TreePine } from "lucide-react";
 import { FORCE_SOLD_OUT } from "@/lib/slots";
 
+// Kept mostly to the outer thirds of the section so the snow drifts past
+// the photo and section edges rather than falling through the headline.
 const SNOWFLAKES = [
-  { left: "6%", size: 14, duration: 11, delay: 0 },
-  { left: "18%", size: 9, duration: 9, delay: 2 },
-  { left: "32%", size: 16, duration: 13, delay: 1 },
-  { left: "47%", size: 10, duration: 10, delay: 4.5 },
-  { left: "61%", size: 18, duration: 14, delay: 3 },
-  { left: "74%", size: 11, duration: 9.5, delay: 6 },
-  { left: "88%", size: 13, duration: 12, delay: 2.5 },
-  { left: "95%", size: 15, duration: 12.5, delay: 5 },
+  { left: "3%", size: 12, duration: 11, delay: 0, opacity: 0.5 },
+  { left: "9%", size: 8, duration: 9, delay: 3.5, opacity: 0.35 },
+  { left: "15%", size: 15, duration: 14, delay: 1.5, opacity: 0.55 },
+  { left: "40%", size: 7, duration: 10, delay: 6, opacity: 0.25 },
+  { left: "58%", size: 9, duration: 9.5, delay: 2, opacity: 0.35 },
+  { left: "66%", size: 16, duration: 13, delay: 4.5, opacity: 0.5 },
+  { left: "78%", size: 10, duration: 10.5, delay: 0.5, opacity: 0.4 },
+  { left: "85%", size: 13, duration: 12, delay: 5, opacity: 0.5 },
+  { left: "92%", size: 8, duration: 9, delay: 2.5, opacity: 0.3 },
+  { left: "97%", size: 17, duration: 14.5, delay: 7, opacity: 0.55 },
 ];
+
+// Small fixed twinkle accents (not falling) scattered near the edges of the
+// text and photo so the sparkle reads as ambient dust, not clutter on top
+// of the headline.
+const SPARKLES = [
+  { left: "2%", top: "18%", size: 14, delay: 0 },
+  { left: "41%", top: "8%", size: 10, delay: 0.8 },
+  { left: "46%", top: "62%", size: 12, delay: 1.6 },
+  { left: "63%", top: "4%", size: 11, delay: 0.4 },
+  { left: "96%", top: "46%", size: 13, delay: 1.1 },
+];
+
+// A gentle sine-wave garland path for the string lights, sampled finely so
+// the curve reads smoothly; bulbs sit at evenly spaced points along it.
+const GARLAND_WIDTH = 300;
+const GARLAND_HEIGHT = 34;
+const garlandY = (t: number) => 10 + Math.sin(t * Math.PI * 2.5) * 11 + 11;
+const GARLAND_PATH = Array.from({ length: 49 }, (_, i) => {
+  const t = i / 48;
+  const x = t * GARLAND_WIDTH;
+  const y = garlandY(t);
+  return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+}).join(" ");
+const GARLAND_BULBS = Array.from({ length: 11 }, (_, i) => {
+  const t = i / 10;
+  return { x: t * GARLAND_WIDTH, y: garlandY(t) };
+});
+const BULB_COLORS = ["#8B5E3C", "#2D5A3D", "#D4A86A"];
 
 function useCountdown(targetDate: Date) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -72,10 +104,29 @@ export default function Hero() {
               left: f.left,
               width: f.size,
               height: f.size,
+              opacity: f.opacity,
               animationDuration: `${f.duration}s`,
               animationDelay: `${f.delay}s`,
             }}
           />
+        ))}
+      </div>
+
+      {/* Ambient sparkle */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden hidden sm:block">
+        {SPARKLES.map((s, i) => (
+          <Sparkle
+            key={i}
+            className="twinkle-light absolute text-sand"
+            style={{ left: s.left, top: s.top, width: s.size, height: s.size, animationDelay: `${s.delay}s` }}
+          />
+        ))}
+      </div>
+
+      {/* Tree line */}
+      <div className="absolute bottom-0 left-0 right-0 hidden lg:flex items-end justify-between px-10 pb-1 pointer-events-none opacity-[0.14]">
+        {[18, 26, 16, 22, 30, 17, 24].map((size, i) => (
+          <TreePine key={i} className="text-forest" style={{ width: size, height: size }} />
         ))}
       </div>
 
@@ -162,17 +213,22 @@ export default function Hero() {
 
           <div className="absolute -inset-3 border-2 border-crimson/40 rounded-3xl" />
 
-          {/* String lights */}
-          <div className="absolute -top-6 left-3 right-3 flex justify-between px-1 pointer-events-none">
-            {Array.from({ length: 9 }).map((_, i) => (
-              <span
-                key={i}
-                className={`twinkle-light w-2 h-2 rounded-full shadow-[0_0_8px_2px_rgba(212,168,106,0.7)] ${
-                  i % 2 === 0 ? "bg-crimson" : "bg-forest"
-                }`}
-                style={{ animationDelay: `${i * 0.2}s` }}
-              />
-            ))}
+          {/* Garland string lights */}
+          <div className="absolute -top-8 left-2 right-2 pointer-events-none">
+            <svg viewBox={`0 0 ${GARLAND_WIDTH} ${GARLAND_HEIGHT}`} preserveAspectRatio="none" className="w-full h-9 overflow-visible">
+              <path d={GARLAND_PATH} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" />
+              {GARLAND_BULBS.map((b, i) => (
+                <circle
+                  key={i}
+                  cx={b.x}
+                  cy={b.y}
+                  r="3.2"
+                  fill={BULB_COLORS[i % BULB_COLORS.length]}
+                  className="twinkle-light"
+                  style={{ animationDelay: `${i * 0.25}s`, filter: `drop-shadow(0 0 4px ${BULB_COLORS[i % BULB_COLORS.length]})` }}
+                />
+              ))}
+            </svg>
           </div>
 
           <div className="relative rounded-2xl overflow-hidden bg-sand/20 aspect-[3/4] shadow-crimson-glow-lg">
