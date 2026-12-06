@@ -36,10 +36,7 @@ export default function Header() {
         </span>
       </div>
 
-      <motion.header
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+      <header
         className={`fixed top-[30px] left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
             ? "bg-cream/95 backdrop-blur-md shadow-warm border-b border-charcoal/10"
@@ -81,7 +78,7 @@ export default function Header() {
             </button>
           </div>
         </div>
-      </motion.header>
+      </header>
 
       <AnimatePresence>
         {mobileOpen && (
