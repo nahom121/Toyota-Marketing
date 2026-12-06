@@ -120,13 +120,23 @@ export default function Hero() {
 
       <div className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 lg:pt-32 pb-12 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
 
+        {/* Final workshop banner — full width, renders before the photo on
+            mobile (no order override = default document order) so it's the
+            first thing visitors see, not buried under the photo. */}
+        <div className="hero-badge col-span-full bg-xmas-holly border-2 border-xmas-gold rounded-2xl px-5 py-4 lg:px-8 lg:py-5 text-center -mb-2 lg:mb-2">
+          <p className="text-xmas-gold text-[11px] lg:text-sm font-bold uppercase tracking-[0.2em] mb-1">
+            Our Final Skate Workshop of 2026
+          </p>
+          <p className="font-display text-2xl lg:text-4xl text-white">Sunday, December 13th</p>
+        </div>
+
         {/* Left: Text */}
         <div className="order-2 lg:order-1">
 
           {/* Eyebrow */}
           <div className="hero-badge label-tag-dark mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-sand" />
-            Houston · Pop-Up Workshop
+            <span className="w-1.5 h-1.5 rounded-full bg-xmas-gold" />
+            🎄 One Last Roll Before Christmas
           </div>
 
           {/* Headline */}
@@ -154,7 +164,7 @@ export default function Hero() {
           {/* CTAs */}
           <div className="hero-ctas flex flex-col sm:flex-row gap-4 mb-12">
             <button onClick={() => scrollTo("#tickets")} className="btn-primary text-base px-8 py-4 font-black">
-              {FORCE_SOLD_OUT ? "New Classes Coming Soon" : "Register Now · Last Workshop of the Year"}
+              {FORCE_SOLD_OUT ? "New Classes Coming Soon" : "Register for Our Final Workshop of 2026"}
             </button>
           </div>
 
@@ -168,7 +178,7 @@ export default function Hero() {
             </div>
           ) : (
             <div className="hero-countdown">
-              <p className="text-white/40 text-xs uppercase tracking-widest mb-3">Next pop-up starts in</p>
+              <p className="text-xmas-gold text-xs uppercase tracking-widest mb-3 font-semibold">Final workshop starts in</p>
               <div className="grid grid-cols-4 gap-3 max-w-xs">
                 {[
                   { value: days, label: "Days" },
@@ -176,11 +186,11 @@ export default function Hero() {
                   { value: minutes, label: "Min" },
                   { value: seconds, label: "Sec" },
                 ].map(({ value, label }) => (
-                  <div key={label} className="bg-white/8 rounded-xl p-3 text-center border border-white/10">
-                    <div className="font-display text-2xl text-white leading-none">
+                  <div key={label} className="bg-xmas-holly border border-xmas-gold/50 rounded-xl p-3 text-center">
+                    <div className="font-display text-2xl text-xmas-gold leading-none">
                       {String(value).padStart(2, "0")}
                     </div>
-                    <div className="text-white/40 text-[10px] uppercase tracking-wider mt-1">{label}</div>
+                    <div className="text-white/60 text-[10px] uppercase tracking-wider mt-1">{label}</div>
                   </div>
                 ))}
               </div>
@@ -193,6 +203,22 @@ export default function Hero() {
           <div className="absolute -inset-8 bg-crimson/20 rounded-[2.5rem] blur-3xl pointer-events-none" />
 
           <div className="absolute -inset-3 border-2 border-crimson/40 rounded-3xl" />
+
+          {/* Pine garland + bow draped over the top-right corner */}
+          <svg viewBox="0 0 110 110" className="absolute -top-5 -right-5 w-24 h-24 lg:w-28 lg:h-28 pointer-events-none overflow-visible">
+            <path d="M8,55 Q20,20 55,8 Q85,-2 102,15" fill="none" stroke="#1F4430" strokeWidth="7" strokeLinecap="round" opacity="0.9" />
+            {[
+              [14, 48], [22, 35], [32, 25], [44, 16], [58, 10], [72, 7], [86, 9], [98, 16],
+            ].map(([cx, cy], i) => (
+              <circle key={i} cx={cx} cy={cy} r={i % 2 === 0 ? 6 : 4.5} fill={i % 3 === 0 ? "#2D5A3D" : "#1F4430"} />
+            ))}
+            {/* Bow */}
+            <g transform="translate(55 10)">
+              <path d="M0,0 L-16,-10 Q-20,0 -16,10 Z" fill="#8B3039" />
+              <path d="M0,0 L16,-10 Q20,0 16,10 Z" fill="#8B3039" />
+              <circle cx="0" cy="0" r="4.5" fill="#6B2028" />
+            </g>
+          </svg>
 
           <div className="relative rounded-2xl overflow-hidden bg-sand/20 aspect-[3/4] shadow-crimson-glow-lg">
             <Image
