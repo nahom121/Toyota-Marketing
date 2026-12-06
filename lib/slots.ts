@@ -1,4 +1,4 @@
-export type WorkshopDate = "October 18, 2026" | "October 21, 2026" | "October 25, 2026" | "November 8, 2026" | "November 18, 2026" | "November 22, 2026" | "November 29, 2026";
+export type WorkshopDate = "October 18, 2026" | "October 21, 2026" | "October 25, 2026" | "November 8, 2026" | "November 18, 2026" | "November 22, 2026" | "November 29, 2026" | "December 13, 2026";
 
 // Some slot keys carry a parenthetical suffix (e.g. "11:00 AM (Advanced)")
 // so two different classes meeting at the same clock time can each have
@@ -91,6 +91,12 @@ const ALL_WORKSHOP_DATES: WorkshopDateConfig[] = [
     // Closed early, ahead of the workshop itself — all sessions are full.
     visibleUntil: new Date("2026-11-26T00:00:00Z").getTime(),
   },
+  {
+    value: "December 13, 2026",
+    dayLabel: "Sunday, December 13th",
+    shortLabel: "Dec 13",
+    zip: "77090",
+  },
 ];
 
 export function getVisibleWorkshopDates(now: number = Date.now()): { value: WorkshopDate; dayLabel: string; shortLabel: string; zip: string }[] {
@@ -110,6 +116,7 @@ export const SLOTS_BY_DATE: Record<WorkshopDate, string[]> = {
   "November 18, 2026": ["6:30 PM", "7:30 PM"],
   "November 22, 2026": ["12:30 PM", "1:30 PM", "2:30 PM", "3:30 PM"],
   "November 29, 2026": ["9:00 AM", "10:00 AM", "11:00 AM", "11:00 AM (Advanced)"],
+  "December 13, 2026": ["10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM"],
 };
 
 export const SLOT_CAPACITY = 30;
@@ -122,6 +129,7 @@ export const SLOT_CAPACITIES_BY_DATE: Record<WorkshopDate, Record<string, number
   "November 18, 2026": { "6:30 PM": 30, "7:30 PM": 30 },
   "November 22, 2026": { "12:30 PM": 30, "1:30 PM": 30, "2:30 PM": 30, "3:30 PM": 30 },
   "November 29, 2026": { "9:00 AM": 30, "10:00 AM": 30, "11:00 AM": 30, "11:00 AM (Advanced)": 30 },
+  "December 13, 2026": { "10:00 AM": 30, "11:00 AM": 30, "12:00 PM": 30, "1:00 PM": 30 },
 };
 
 const PRE_BEGINNER = {
@@ -195,6 +203,12 @@ export const SLOT_LEVELS_BY_DATE: Record<WorkshopDate, Record<string, { title: s
     "11:00 AM": INTERMEDIATE,
     "11:00 AM (Advanced)": ADVANCED,
   },
+  "December 13, 2026": {
+    "10:00 AM": PRE_BEGINNER,
+    "11:00 AM": BEGINNER,
+    "12:00 PM": INTERMEDIATE,
+    "1:00 PM": ADVANCED,
+  },
 };
 
 // Slot start times in UTC ms. Houston is CDT (UTC-5) through Nov 1, 2026,
@@ -239,12 +253,20 @@ export const SLOT_START_UTC_MS_BY_DATE: Record<WorkshopDate, Record<string, numb
     "11:00 AM": new Date("2026-11-29T17:00:00Z").getTime(),
     "11:00 AM (Advanced)": new Date("2026-11-29T17:00:00Z").getTime(),
   },
+  "December 13, 2026": {
+    "10:00 AM": new Date("2026-12-13T16:00:00Z").getTime(),
+    "11:00 AM": new Date("2026-12-13T17:00:00Z").getTime(),
+    "12:00 PM": new Date("2026-12-13T18:00:00Z").getTime(),
+    "1:00 PM": new Date("2026-12-13T19:00:00Z").getTime(),
+  },
 };
 
 // SKATEHSP: 15% off, valid for either the Oct 21 or Oct 25 workshop (any
 // session), good through 11:59 PM CDT on Oct 18 — the day it was announced.
 // THANKS5: $5 off a $25 ticket (20%), valid for the Nov 29 workshop, good
 // through 11:59 PM CST on Nov 27, 2026.
+// ROLLBACK5: $5 off a $25 ticket (20%), valid for the Dec 13 workshop, good
+// through 11:59 PM CST on Friday, Dec 11, 2026.
 export const DISCOUNT_CODES: Record<string, { percentOff: number; validDates: WorkshopDate[]; expiresAt: number; singleUse?: boolean }> = {
   SKATEHSP: {
     percentOff: 15,
@@ -256,6 +278,11 @@ export const DISCOUNT_CODES: Record<string, { percentOff: number; validDates: Wo
     validDates: ["November 29, 2026"],
     expiresAt: new Date("2026-11-28T05:59:00Z").getTime(),
   },
+  ROLLBACK5: {
+    percentOff: 20,
+    validDates: ["December 13, 2026"],
+    expiresAt: new Date("2026-12-12T05:59:00Z").getTime(),
+  },
 };
 
 // The venue address shown in confirmation emails, keyed by workshop date —
@@ -266,7 +293,7 @@ export const VENUE_ADDRESS_BY_DATE: Partial<Record<WorkshopDate, string>> = {
 };
 export const DEFAULT_VENUE_ADDRESS = "221 Barren Springs Dr, Ste 15, Houston, TX 77090";
 
-export const FORCE_SOLD_OUT = true;
+export const FORCE_SOLD_OUT = false;
 
 // Coarse bound only, for limiting how much Stripe data gets pulled — exact
 // classification of a sale is by matching metadata.date, not this cutoff.
