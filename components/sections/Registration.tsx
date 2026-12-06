@@ -454,7 +454,7 @@ export default function Registration() {
                     {!showPromo ? (
                       <button
                         onClick={() => setShowPromo(true)}
-                        className="text-xs text-ink-muted hover:text-charcoal underline underline-offset-2 transition-colors"
+                        className="text-base font-semibold text-crimson hover:text-crimson-dark underline underline-offset-4 transition-colors"
                       >
                         Have a promo code?
                       </button>
