@@ -2,8 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Snowflake } from "lucide-react";
 import { FORCE_SOLD_OUT } from "@/lib/slots";
+
+// A light dusting of falling snow — a small seasonal touch, not a full
+// holiday takeover, so it reads nicely regardless of what anyone celebrates.
+const SNOWFLAKES = [
+  { left: "4%", size: 11, duration: 12, delay: 0, opacity: 0.4 },
+  { left: "16%", size: 7, duration: 10, delay: 4, opacity: 0.3 },
+  { left: "34%", size: 14, duration: 15, delay: 2, opacity: 0.4 },
+  { left: "58%", size: 8, duration: 11, delay: 6, opacity: 0.3 },
+  { left: "74%", size: 13, duration: 14, delay: 1, opacity: 0.35 },
+  { left: "89%", size: 9, duration: 12.5, delay: 5, opacity: 0.35 },
+  { left: "96%", size: 11, duration: 13.5, delay: 3, opacity: 0.3 },
+];
 
 function useCountdown(targetDate: Date) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -51,6 +63,24 @@ export default function Hero() {
         style={{ backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)", backgroundSize: "28px 28px" }}
       />
 
+      {/* Falling snow */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {SNOWFLAKES.map((f, i) => (
+          <Snowflake
+            key={i}
+            className="snowflake text-white"
+            style={{
+              left: f.left,
+              width: f.size,
+              height: f.size,
+              opacity: f.opacity,
+              animationDuration: `${f.duration}s`,
+              animationDelay: `${f.delay}s`,
+            }}
+          />
+        ))}
+      </div>
+
       <div className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 lg:pt-32 pb-12 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
 
         {/* Left: Text */}
@@ -80,13 +110,14 @@ export default function Hero() {
           <p className="hero-sub text-white/70 text-lg leading-relaxed mt-6 mb-8 max-w-lg">
             Every style. Every story. Every level. This is one floor where{" "}
             <span className="text-white font-medium">everybody belongs</span>{" "}
-            and nobody gets left behind.
+            and nobody gets left behind. Close out the year with us, then start your{" "}
+            <span className="text-sand font-medium">skate journey in January</span>.
           </p>
 
           {/* CTAs */}
           <div className="hero-ctas flex flex-col sm:flex-row gap-4 mb-12">
             <button onClick={() => scrollTo("#tickets")} className="btn-primary text-base px-8 py-4 font-black">
-              {FORCE_SOLD_OUT ? "New Classes Coming Soon" : "Get Your Tickets · $25"}
+              {FORCE_SOLD_OUT ? "New Classes Coming Soon" : "Register Now · Last Workshop of the Year"}
             </button>
           </div>
 
@@ -100,7 +131,7 @@ export default function Hero() {
             </div>
           ) : (
             <div className="hero-countdown">
-              <p className="text-white/40 text-xs uppercase tracking-widest mb-3">Next pop-up starts in</p>
+              <p className="text-white/40 text-xs uppercase tracking-widest mb-3">Last workshop of the year starts in</p>
               <div className="grid grid-cols-4 gap-3 max-w-xs">
                 {[
                   { value: days, label: "Days" },
