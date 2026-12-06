@@ -13,7 +13,6 @@ import {
   Clock,
   ChevronDown,
 } from "lucide-react";
-import FestiveSnow from "@/components/ui/FestiveSnow";
 
 const contactMethods = [
   {
@@ -132,7 +131,6 @@ export default function Contact() {
     <section id="contact" className="section-pad relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-b from-[#050507] via-[#08050C] to-[#050507]" />
-      <FestiveSnow className="text-white/70" />
 
       <div className="max-w-7xl mx-auto container-pad relative z-10">
         {/* Header */}

@@ -3,7 +3,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import FestiveSnow from "@/components/ui/FestiveSnow";
 
 const faqs = [
   {
@@ -90,7 +89,6 @@ export default function FAQ() {
   return (
     <section id="faq" className="section-pad bg-cream relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sand to-transparent" />
-      <FestiveSnow />
 
       <div className="max-w-3xl mx-auto container-pad">
         <motion.div

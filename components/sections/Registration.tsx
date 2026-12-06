@@ -3,7 +3,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { Check, Minus, Plus, ShoppingCart, User, Phone, Mail, Bell } from "lucide-react";
-import FestiveSnow from "@/components/ui/FestiveSnow";
 import { FORCE_SOLD_OUT, getVisibleWorkshopDates, SLOTS_BY_DATE, SLOT_CAPACITIES_BY_DATE, SLOT_LEVELS_BY_DATE, SLOT_START_UTC_MS_BY_DATE, SLOT_CAPACITY, displayTime } from "@/lib/slots";
 import type { WorkshopDate } from "@/lib/slots";
 
@@ -162,14 +161,6 @@ export default function Registration() {
     }
   }, [now]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // With only one workshop open, skip the date-picker step entirely and go
-  // straight to session selection for it.
-  useEffect(() => {
-    if (!selectedDate && WORKSHOP_DATES.length === 1) {
-      setSelectedDate(WORKSHOP_DATES[0].value);
-    }
-  }, [WORKSHOP_DATES, selectedDate]);
-
   const SLOTS = selectedDate ? SLOTS_BY_DATE[selectedDate] : [];
   const SLOT_LEVELS = selectedDate ? SLOT_LEVELS_BY_DATE[selectedDate] : {};
   const SLOT_CAPACITIES = selectedDate ? SLOT_CAPACITIES_BY_DATE[selectedDate] : {};
@@ -292,7 +283,6 @@ export default function Registration() {
   return (
     <section id="tickets" ref={sectionRef} className="section-pad bg-cream relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sand to-transparent" />
-      <FestiveSnow />
 
       <div className="max-w-3xl mx-auto container-pad relative z-10">
         {/* Header */}
@@ -304,21 +294,13 @@ export default function Registration() {
         >
           <div className="label-tag mx-auto mb-5">Register Now</div>
           <h2 className="font-display text-4xl md:text-5xl text-charcoal leading-tight">
-            {WORKSHOP_DATES.length === 1 ? (
-              <>
-                {WORKSHOP_DATES[0].dayLabel}
-                <br />
-                <span className="text-crimson">Last Workshop of the Year</span>
-              </>
-            ) : (
-              "Register now for the last workshop of the year."
-            )}
+            Secure your spot.
           </h2>
           <p className="text-ink-secondary mt-3 text-base">
             General Admission: <span className="font-semibold text-charcoal">$25</span> per person
           </p>
           {!FORCE_SOLD_OUT && (
-            <p className="text-ink-muted text-xs mt-3">Then come back in January ready to begin your skate journey.</p>
+            <p className="text-ink-muted text-xs mt-3">Choose a date below, then select a session to see availability</p>
           )}
         </motion.div>
 
@@ -356,15 +338,6 @@ export default function Registration() {
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3 }}
               >
-                {WORKSHOP_DATES.length === 1 ? (
-                  /* Only one workshop open — show it directly instead of a picker.
-                     The date + "last workshop" framing is already in the big
-                     heading above, so this just needs the practical detail (ZIP). */
-                  <div className="rounded-2xl p-4 border-2 border-forest/30 bg-forest/5 mb-6">
-                    <p className="text-ink-muted text-xs">ZIP {WORKSHOP_DATES[0].zip}</p>
-                  </div>
-                ) : (
-                <>
                 <h3 className="font-display text-2xl text-charcoal mb-1">Pick your workshop date</h3>
 
                 {/* Date selector */}
@@ -392,8 +365,6 @@ export default function Registration() {
                     );
                   })}
                 </div>
-                </>
-                )}
 
                 {selectedDate && (
                 <>

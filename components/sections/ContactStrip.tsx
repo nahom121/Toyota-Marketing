@@ -2,13 +2,11 @@
 
 import { motion } from "framer-motion";
 import { Phone, Mail } from "lucide-react";
-import FestiveSnow from "@/components/ui/FestiveSnow";
 
 export default function ContactStrip() {
   return (
-    <section id="contact" className="section-pad bg-cream relative overflow-hidden">
+    <section id="contact" className="section-pad bg-cream relative">
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-charcoal/15 to-transparent" />
-      <FestiveSnow />
 
       <div className="max-w-3xl mx-auto container-pad text-center">
         <motion.div

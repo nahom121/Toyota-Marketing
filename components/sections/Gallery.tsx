@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import Image from "next/image";
-import FestiveSnow from "@/components/ui/FestiveSnow";
 
 // Add your workshop photo filenames here — drop images into /public/gallery/
 const photos: { src: string; alt: string }[] = [
@@ -22,7 +21,6 @@ export default function Gallery() {
   return (
     <section id="gallery" className="section-pad bg-cream relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-charcoal/15 to-transparent" />
-      <FestiveSnow />
 
       <div className="max-w-7xl mx-auto container-pad">
         <motion.div
