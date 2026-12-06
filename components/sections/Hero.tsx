@@ -31,11 +31,14 @@ const SPARKLES = [
   { left: "96%", top: "46%", size: 13, delay: 1.1 },
 ];
 
-// A gentle sine-wave garland path for the string lights, sampled finely so
-// the curve reads smoothly; bulbs sit at evenly spaced points along it.
+// A symmetric swag-garland path for the string lights: three even scallops
+// that start and end at the same height (|sin|, not sin, so the two ends
+// pin level with each other instead of drooping lower on one side), sampled
+// finely so the curve reads smoothly. Bulbs sit at evenly spaced points.
 const GARLAND_WIDTH = 300;
-const GARLAND_HEIGHT = 34;
-const garlandY = (t: number) => 10 + Math.sin(t * Math.PI * 2.5) * 11 + 11;
+const GARLAND_VIEW_HEIGHT = 22;
+const GARLAND_SCALLOPS = 3;
+const garlandY = (t: number) => 4 + 14 * Math.abs(Math.sin(t * Math.PI * GARLAND_SCALLOPS));
 const GARLAND_PATH = Array.from({ length: 49 }, (_, i) => {
   const t = i / 48;
   const x = t * GARLAND_WIDTH;
@@ -47,18 +50,6 @@ const GARLAND_BULBS = Array.from({ length: 11 }, (_, i) => {
   return { x: t * GARLAND_WIDTH, y: garlandY(t) };
 });
 const BULB_COLORS = ["#8B5E3C", "#2D5A3D", "#D4A86A"];
-
-// A spiky "seal" badge outline (alternating outer/inner radius points), used
-// for the register-now call-out so it reads like a festive sticker on the
-// photo rather than a straight banner across the page.
-const STAR_POINTS = 12;
-const STAR_PATH = Array.from({ length: STAR_POINTS * 2 }, (_, i) => {
-  const r = i % 2 === 0 ? 56 : 45;
-  const angle = (Math.PI * i) / STAR_POINTS - Math.PI / 2;
-  const x = 60 + r * Math.cos(angle);
-  const y = 60 + r * Math.sin(angle);
-  return `${x.toFixed(1)},${y.toFixed(1)}`;
-}).join(" ");
 
 function useCountdown(targetDate: Date) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -168,10 +159,16 @@ export default function Hero() {
           </div>
 
           {/* Subhead */}
-          <p className="hero-sub text-white/70 text-lg leading-relaxed mt-6 mb-8 max-w-lg">
+          <p className="hero-sub text-white/70 text-lg leading-relaxed mt-6 mb-4 max-w-lg">
             Every style. Every story. Every level. This is one floor where{" "}
             <span className="text-white font-medium">everybody belongs</span>{" "}
             and nobody gets left behind.
+          </p>
+
+          {/* Festive note — plain text, not a pill, so it never reads as a second button */}
+          <p className="hero-sub flex items-start gap-2 text-sand/90 text-sm font-medium italic max-w-md mb-8">
+            <Snowflake className="w-4 h-4 shrink-0 mt-0.5" />
+            Close out 2026 with us, then start your skate journey in January.
           </p>
 
           {/* CTAs */}
@@ -217,9 +214,9 @@ export default function Hero() {
 
           <div className="absolute -inset-3 border-2 border-crimson/40 rounded-3xl" />
 
-          {/* Garland string lights */}
-          <div className="absolute -top-8 left-2 right-2 pointer-events-none">
-            <svg viewBox={`0 0 ${GARLAND_WIDTH} ${GARLAND_HEIGHT}`} preserveAspectRatio="none" className="w-full h-9 overflow-visible">
+          {/* Garland string lights, pinned to the same edges as the border frame */}
+          <div className="absolute -top-5 -left-3 -right-3 pointer-events-none">
+            <svg viewBox={`0 0 ${GARLAND_WIDTH} ${GARLAND_VIEW_HEIGHT}`} preserveAspectRatio="none" className="w-full h-6 overflow-visible">
               <path d={GARLAND_PATH} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" />
               {GARLAND_BULBS.map((b, i) => (
                 <circle
@@ -255,24 +252,6 @@ export default function Hero() {
             <div className="font-script text-xl text-sand leading-none">All levels</div>
             <div className="text-[10px] font-bold uppercase tracking-wide leading-none mt-1 text-white/70">welcome</div>
           </div>
-
-          {/* Register-now seal badge */}
-          {!FORCE_SOLD_OUT && (
-            <button
-              onClick={() => scrollTo("#tickets")}
-              className="badge-pulse absolute -top-6 -right-2 lg:-top-11 lg:-right-10 w-20 h-20 lg:w-28 lg:h-28 drop-shadow-xl cursor-pointer"
-              aria-label="Register now — last workshop of the year, December 13th"
-            >
-              <svg viewBox="0 0 120 120" className="absolute inset-0 w-full h-full">
-                <polygon points={STAR_PATH} fill="#8B5E3C" stroke="#D4A86A" strokeWidth="2" />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 lg:px-5">
-                <span className="text-sand text-[6px] lg:text-[8px] font-bold uppercase tracking-wider leading-none">Register Now</span>
-                <span className="font-display text-white text-[10px] lg:text-[13px] leading-tight mt-1">Last Workshop<br />of the Year</span>
-                <span className="text-sand text-[6px] lg:text-[8px] font-bold uppercase tracking-wider leading-none mt-1">Dec 13</span>
-              </div>
-            </button>
-          )}
         </div>
       </div>
 
