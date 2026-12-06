@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronRight, Snowflake } from "lucide-react";
+import { Menu, X, ChevronRight } from "lucide-react";
 
 const navLinks = [
   { label: "About", href: "#about" },
@@ -30,16 +30,11 @@ export default function Header() {
   return (
     <>
       {/* Top bar */}
-      <button
-        onClick={() => scrollTo("#tickets")}
-        className="fixed top-0 left-0 right-0 z-50 bg-forest text-white text-center py-1.5 flex items-center justify-center gap-2 hover:brightness-110 transition-[filter]"
-      >
-        <Snowflake className="w-3.5 h-3.5 text-sand shrink-0" />
-        <span className="text-[11px] uppercase tracking-[0.15em] font-bold">
-          Register Now <span className="text-sand">·</span> Last Workshop of the Year <span className="text-sand">·</span> Dec 13
+      <div className="fixed top-0 left-0 right-0 z-50 bg-charcoal text-white text-center py-1.5">
+        <span className="text-[11px] uppercase tracking-[0.2em] font-medium text-white/70">
+          EST.{" "}<span className="text-sand font-bold">2026</span>
         </span>
-        <Snowflake className="w-3.5 h-3.5 text-sand shrink-0" />
-      </button>
+      </div>
 
       <motion.header
         initial={{ y: -80, opacity: 0 }}

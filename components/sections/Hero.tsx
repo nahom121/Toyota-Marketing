@@ -48,6 +48,18 @@ const GARLAND_BULBS = Array.from({ length: 11 }, (_, i) => {
 });
 const BULB_COLORS = ["#8B5E3C", "#2D5A3D", "#D4A86A"];
 
+// A spiky "seal" badge outline (alternating outer/inner radius points), used
+// for the register-now call-out so it reads like a festive sticker on the
+// photo rather than a straight banner across the page.
+const STAR_POINTS = 12;
+const STAR_PATH = Array.from({ length: STAR_POINTS * 2 }, (_, i) => {
+  const r = i % 2 === 0 ? 56 : 45;
+  const angle = (Math.PI * i) / STAR_POINTS - Math.PI / 2;
+  const x = 60 + r * Math.cos(angle);
+  const y = 60 + r * Math.sin(angle);
+  return `${x.toFixed(1)},${y.toFixed(1)}`;
+}).join(" ");
+
 function useCountdown(targetDate: Date) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
@@ -251,6 +263,24 @@ export default function Hero() {
             <div className="font-script text-xl text-sand leading-none">All levels</div>
             <div className="text-[10px] font-bold uppercase tracking-wide leading-none mt-1 text-white/70">welcome</div>
           </div>
+
+          {/* Register-now seal badge */}
+          {!FORCE_SOLD_OUT && (
+            <button
+              onClick={() => scrollTo("#tickets")}
+              className="badge-pulse absolute -top-6 -right-2 lg:-top-11 lg:-right-10 w-20 h-20 lg:w-28 lg:h-28 drop-shadow-xl cursor-pointer"
+              aria-label="Register now — last workshop of the year, December 13th"
+            >
+              <svg viewBox="0 0 120 120" className="absolute inset-0 w-full h-full">
+                <polygon points={STAR_PATH} fill="#8B5E3C" stroke="#D4A86A" strokeWidth="2" />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 lg:px-5">
+                <span className="text-sand text-[6px] lg:text-[8px] font-bold uppercase tracking-wider leading-none">Register Now</span>
+                <span className="font-display text-white text-[10px] lg:text-[13px] leading-tight mt-1">Last Workshop<br />of the Year</span>
+                <span className="text-sand text-[6px] lg:text-[8px] font-bold uppercase tracking-wider leading-none mt-1">Dec 13</span>
+              </div>
+            </button>
+          )}
         </div>
       </div>
 
