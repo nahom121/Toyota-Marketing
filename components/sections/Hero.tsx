@@ -168,7 +168,7 @@ export default function Hero() {
               src="/michaela-skate.webp"
               alt="Michaela skating, Houston Skate Project"
               fill
-              className="object-cover object-[center_25%]"
+              className="object-cover object-top"
               priority
               unoptimized
             />
