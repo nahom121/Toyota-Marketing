@@ -33,11 +33,6 @@ export default function Footer() {
     <footer className="bg-charcoal text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
-        {/* Seasonal message */}
-        <p className="text-center text-xmas-gold text-sm font-semibold tracking-wide mb-8">
-          🎄 Happy Holidays from Houston Skate Project! 🎄
-        </p>
-
         {/* Social links */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
           <a
