@@ -304,7 +304,15 @@ export default function Registration() {
         >
           <div className="label-tag mx-auto mb-5">Register Now</div>
           <h2 className="font-display text-4xl md:text-5xl text-charcoal leading-tight">
-            Register now for the last workshop of the year.
+            {WORKSHOP_DATES.length === 1 ? (
+              <>
+                {WORKSHOP_DATES[0].dayLabel}
+                <br />
+                <span className="text-crimson">Last Workshop of the Year</span>
+              </>
+            ) : (
+              "Register now for the last workshop of the year."
+            )}
           </h2>
           <p className="text-ink-secondary mt-3 text-base">
             General Admission: <span className="font-semibold text-charcoal">$25</span> per person
@@ -349,15 +357,11 @@ export default function Registration() {
                 transition={{ duration: 0.3 }}
               >
                 {WORKSHOP_DATES.length === 1 ? (
-                  /* Only one workshop open — show it directly instead of a picker */
-                  <div className="rounded-2xl p-4 border-2 border-forest/30 bg-forest/5 mb-6 flex items-center justify-between flex-wrap gap-2">
-                    <div>
-                      <p className="font-display text-lg text-charcoal">{WORKSHOP_DATES[0].dayLabel}</p>
-                      <p className="text-ink-muted text-xs mt-0.5">ZIP {WORKSHOP_DATES[0].zip}</p>
-                    </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-forest bg-forest/10 border border-forest/30 px-2.5 py-1 rounded-md">
-                      🎄 Last Workshop of the Year
-                    </span>
+                  /* Only one workshop open — show it directly instead of a picker.
+                     The date + "last workshop" framing is already in the big
+                     heading above, so this just needs the practical detail (ZIP). */
+                  <div className="rounded-2xl p-4 border-2 border-forest/30 bg-forest/5 mb-6">
+                    <p className="text-ink-muted text-xs">ZIP {WORKSHOP_DATES[0].zip}</p>
                   </div>
                 ) : (
                 <>
