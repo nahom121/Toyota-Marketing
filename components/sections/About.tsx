@@ -4,6 +4,8 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { Trophy, Heart, Users } from "lucide-react";
 import FestiveSnow from "@/components/ui/FestiveSnow";
+import XmasGarlandDivider from "@/components/ui/XmasGarlandDivider";
+import XmasSnowman from "@/components/ui/XmasSnowman";
 
 const pillars = [
   {
@@ -26,8 +28,10 @@ const pillars = [
 export default function About() {
   return (
     <section id="about" className="section-pad bg-cream-dark relative overflow-hidden">
-      {/* Subtle top rule */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sand to-transparent" />
+      {/* Festive top divider */}
+      <div className="absolute top-0 left-0 right-0">
+        <XmasGarlandDivider />
+      </div>
       <FestiveSnow />
 
       <div className="max-w-7xl mx-auto container-pad">
@@ -87,6 +91,9 @@ export default function About() {
               <div className="font-display text-xl leading-none">EST.</div>
               <div className="font-display text-xl leading-none text-sand">2026</div>
             </div>
+
+            {/* Snowman on skates */}
+            <XmasSnowman className="hidden sm:block absolute -bottom-10 -left-8 w-20 h-auto drop-shadow-lg" />
           </motion.div>
 
           {/* Story text */}
@@ -133,8 +140,9 @@ export default function About() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="card-sand text-center"
+              className="card-sand text-center relative border-t-2 border-xmas-gold"
             >
+              <div className="absolute -top-3 right-4 w-5 h-5 rounded-full bg-xmas-cranberry border-2 border-xmas-gold shadow-warm" />
               <div className="w-12 h-12 rounded-full bg-crimson/10 flex items-center justify-center mx-auto mb-4">
                 <Icon className="w-5 h-5 text-crimson" />
               </div>

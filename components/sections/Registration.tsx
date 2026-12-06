@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { Check, Minus, Plus, ShoppingCart, User, Phone, Mail, Bell } from "lucide-react";
 import FestiveSnow from "@/components/ui/FestiveSnow";
+import XmasGarlandDivider from "@/components/ui/XmasGarlandDivider";
+import { TreePine, Gift } from "lucide-react";
 import { FORCE_SOLD_OUT, getVisibleWorkshopDates, SLOTS_BY_DATE, SLOT_CAPACITIES_BY_DATE, SLOT_LEVELS_BY_DATE, SLOT_START_UTC_MS_BY_DATE, SLOT_CAPACITY, displayTime } from "@/lib/slots";
 import type { WorkshopDate } from "@/lib/slots";
 
@@ -291,8 +293,15 @@ export default function Registration() {
 
   return (
     <section id="tickets" ref={sectionRef} className="section-pad bg-cream relative overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sand to-transparent" />
+      <div className="absolute top-0 left-0 right-0">
+        <XmasGarlandDivider />
+      </div>
       <FestiveSnow />
+
+      {/* Corner trees and presents */}
+      <TreePine className="hidden lg:block absolute top-20 left-6 w-10 h-10 text-xmas-holly opacity-[0.18] pointer-events-none" />
+      <TreePine className="hidden lg:block absolute bottom-10 right-8 w-14 h-14 text-xmas-holly opacity-[0.18] pointer-events-none" />
+      <Gift className="hidden sm:block absolute bottom-16 left-10 w-8 h-8 text-xmas-cranberry opacity-[0.22] pointer-events-none" />
 
       <div className="max-w-3xl mx-auto container-pad relative z-10">
         {/* Header */}
@@ -302,7 +311,7 @@ export default function Registration() {
           viewport={{ once: true }}
           className="text-center mb-10"
         >
-          <div className="label-tag mx-auto mb-5">Register Now</div>
+          <div className="label-tag mx-auto mb-5 border-xmas-gold text-xmas-cranberry bg-xmas-ivory">🎄 Final Workshop of 2026</div>
           <h2 className="font-display text-4xl md:text-5xl text-charcoal leading-tight">
             {WORKSHOP_DATES.length === 1 ? (
               <>

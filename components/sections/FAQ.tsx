@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import FestiveSnow from "@/components/ui/FestiveSnow";
+import XmasGarlandDivider from "@/components/ui/XmasGarlandDivider";
 
 const faqs = [
   {
@@ -89,7 +90,9 @@ function FAQItem({ q, a, index }: { q: string; a: string; index: number }) {
 export default function FAQ() {
   return (
     <section id="faq" className="section-pad bg-cream relative overflow-hidden">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sand to-transparent" />
+      <div className="absolute top-0 left-0 right-0">
+        <XmasGarlandDivider />
+      </div>
       <FestiveSnow />
 
       <div className="max-w-3xl mx-auto container-pad">
@@ -99,7 +102,7 @@ export default function FAQ() {
           viewport={{ once: true }}
           className="text-center mb-12"
         >
-          <div className="label-tag mx-auto mb-5">FAQ</div>
+          <div className="label-tag mx-auto mb-5">🎄 FAQ</div>
           <h2 className="font-display text-4xl md:text-5xl text-charcoal leading-tight">
             Got questions?
             <br />
