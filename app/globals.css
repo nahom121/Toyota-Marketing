@@ -79,6 +79,16 @@ body {
   0%, 100% { transform: translateY(0); }
   50%       { transform: translateY(6px); }
 }
+@keyframes snowfall {
+  0%   { transform: translateY(-10%) translateX(0); opacity: 0; }
+  10%  { opacity: 0.8; }
+  90%  { opacity: 0.8; }
+  100% { transform: translateY(110vh) translateX(20px); opacity: 0; }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.4; }
+  50%       { opacity: 1; }
+}
 
 .hero-badge    { animation: fadeUp 0.5s ease-out 0.1s both; }
 .hero-headline { animation: fadeUp 0.7s ease-out 0.2s both; }
@@ -90,6 +100,8 @@ body {
 .float-up      { animation: floatUp 3s ease-in-out infinite; }
 .float-down    { animation: floatDown 3.5s ease-in-out 0.5s infinite; }
 .bounce-slow   { animation: bounce 1.5s ease-in-out infinite; }
+.snowflake     { position: absolute; top: -10%; color: #fff; pointer-events: none; animation: snowfall linear infinite; }
+.twinkle-light { animation: twinkle 2s ease-in-out infinite; }
 
 @layer components {
   .btn-primary {

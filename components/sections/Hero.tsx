@@ -2,8 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Snowflake } from "lucide-react";
 import { FORCE_SOLD_OUT } from "@/lib/slots";
+
+const SNOWFLAKES = [
+  { left: "6%", size: 14, duration: 11, delay: 0 },
+  { left: "18%", size: 9, duration: 9, delay: 2 },
+  { left: "32%", size: 16, duration: 13, delay: 1 },
+  { left: "47%", size: 10, duration: 10, delay: 4.5 },
+  { left: "61%", size: 18, duration: 14, delay: 3 },
+  { left: "74%", size: 11, duration: 9.5, delay: 6 },
+  { left: "88%", size: 13, duration: 12, delay: 2.5 },
+  { left: "95%", size: 15, duration: 12.5, delay: 5 },
+];
 
 function useCountdown(targetDate: Date) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -43,13 +54,30 @@ export default function Hero() {
     >
       {/* Ambient glow */}
       <div className="absolute -top-40 -right-32 w-[34rem] h-[34rem] bg-crimson/25 rounded-full blur-[130px] pointer-events-none" />
-      <div className="absolute top-1/2 -left-32 w-96 h-96 bg-sand/15 rounded-full blur-[110px] pointer-events-none" />
+      <div className="absolute top-1/2 -left-32 w-96 h-96 bg-forest/20 rounded-full blur-[110px] pointer-events-none" />
 
       {/* Dot texture */}
       <div
         className="absolute inset-0 opacity-[0.06] pointer-events-none"
         style={{ backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)", backgroundSize: "28px 28px" }}
       />
+
+      {/* Falling snow */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {SNOWFLAKES.map((f, i) => (
+          <Snowflake
+            key={i}
+            className="snowflake"
+            style={{
+              left: f.left,
+              width: f.size,
+              height: f.size,
+              animationDuration: `${f.duration}s`,
+              animationDelay: `${f.delay}s`,
+            }}
+          />
+        ))}
+      </div>
 
       <div className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 lg:pt-32 pb-12 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
 
@@ -59,7 +87,7 @@ export default function Hero() {
           {/* Eyebrow */}
           <div className="hero-badge label-tag-dark mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-sand" />
-            Houston · Pop-Up Workshop
+            🎄 Last Pop-Up of 2026
           </div>
 
           {/* Headline */}
@@ -77,16 +105,24 @@ export default function Hero() {
           </div>
 
           {/* Subhead */}
-          <p className="hero-sub text-white/70 text-lg leading-relaxed mt-6 mb-8 max-w-lg">
+          <p className="hero-sub text-white/70 text-lg leading-relaxed mt-6 mb-5 max-w-lg">
             Every style. Every story. Every level. This is one floor where{" "}
             <span className="text-white font-medium">everybody belongs</span>{" "}
             and nobody gets left behind.
           </p>
 
+          {/* Festive callout */}
+          <div className="hero-sub inline-flex items-center gap-2 bg-forest/20 border border-forest/40 rounded-full px-4 py-2 mb-8">
+            <Snowflake className="w-4 h-4 text-sand shrink-0" />
+            <span className="text-sand text-sm font-bold uppercase tracking-wide">
+              Close out 2026 with us — then start your skate journey in January
+            </span>
+          </div>
+
           {/* CTAs */}
           <div className="hero-ctas flex flex-col sm:flex-row gap-4 mb-12">
             <button onClick={() => scrollTo("#tickets")} className="btn-primary text-base px-8 py-4 font-black">
-              {FORCE_SOLD_OUT ? "New Classes Coming Soon" : "Get Your Tickets · $25"}
+              {FORCE_SOLD_OUT ? "New Classes Coming Soon" : "Register Now · Last Workshop of the Year"}
             </button>
           </div>
 
@@ -100,7 +136,7 @@ export default function Hero() {
             </div>
           ) : (
             <div className="hero-countdown">
-              <p className="text-white/40 text-xs uppercase tracking-widest mb-3">Next pop-up starts in</p>
+              <p className="text-white/40 text-xs uppercase tracking-widest mb-3">Last pop-up of 2026 starts in</p>
               <div className="grid grid-cols-4 gap-3 max-w-xs">
                 {[
                   { value: days, label: "Days" },
@@ -125,6 +161,19 @@ export default function Hero() {
           <div className="absolute -inset-8 bg-crimson/20 rounded-[2.5rem] blur-3xl pointer-events-none" />
 
           <div className="absolute -inset-3 border-2 border-crimson/40 rounded-3xl" />
+
+          {/* String lights */}
+          <div className="absolute -top-6 left-3 right-3 flex justify-between px-1 pointer-events-none">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <span
+                key={i}
+                className={`twinkle-light w-2 h-2 rounded-full shadow-[0_0_8px_2px_rgba(212,168,106,0.7)] ${
+                  i % 2 === 0 ? "bg-crimson" : "bg-forest"
+                }`}
+                style={{ animationDelay: `${i * 0.2}s` }}
+              />
+            ))}
+          </div>
 
           <div className="relative rounded-2xl overflow-hidden bg-sand/20 aspect-[3/4] shadow-crimson-glow-lg">
             <Image

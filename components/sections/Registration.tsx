@@ -292,15 +292,15 @@ export default function Registration() {
           viewport={{ once: true }}
           className="text-center mb-10"
         >
-          <div className="label-tag mx-auto mb-5">Register Now</div>
+          <div className="label-tag mx-auto mb-5">🎄 Last Workshop of 2026</div>
           <h2 className="font-display text-4xl md:text-5xl text-charcoal leading-tight">
-            Secure your spot.
+            Register now for the last workshop of the year.
           </h2>
           <p className="text-ink-secondary mt-3 text-base">
             General Admission: <span className="font-semibold text-charcoal">$25</span> per person
           </p>
           {!FORCE_SOLD_OUT && (
-            <p className="text-ink-muted text-xs mt-3">Choose a date below, then select a session to see availability</p>
+            <p className="text-ink-muted text-xs mt-3">Close out 2026 with us, then come back in January ready to begin your skate journey.</p>
           )}
         </motion.div>
 
