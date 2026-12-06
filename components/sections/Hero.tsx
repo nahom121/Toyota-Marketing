@@ -86,10 +86,16 @@ export default function Hero() {
         {/* Left: Text */}
         <div className="order-2 lg:order-1">
 
+          {/* Festive callout */}
+          <div className="hero-badge inline-flex items-center gap-2 bg-forest/20 border border-forest/40 rounded-full px-4 py-1.5 mb-4">
+            <span className="text-base leading-none">🛼</span>
+            <span className="text-sand text-xs font-bold uppercase tracking-wide">1 More Workshop of the Year!</span>
+          </div>
+
           {/* Eyebrow */}
           <div className="hero-badge label-tag-dark mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-sand" />
-            Houston · Pop-Up Workshop
+            Houston Pop Up Roller Skate Workshops
           </div>
 
           {/* Headline */}
@@ -117,7 +123,7 @@ export default function Hero() {
           {/* CTAs */}
           <div className="hero-ctas flex flex-col sm:flex-row gap-4 mb-12">
             <button onClick={() => scrollTo("#tickets")} className="btn-primary text-base px-8 py-4 font-black">
-              {FORCE_SOLD_OUT ? "New Classes Coming Soon" : "Register Now · Last Workshop of the Year"}
+              {FORCE_SOLD_OUT ? "New Classes Coming Soon" : "Register Now"}
             </button>
           </div>
 
@@ -131,7 +137,7 @@ export default function Hero() {
             </div>
           ) : (
             <div className="hero-countdown">
-              <p className="text-white/40 text-xs uppercase tracking-widest mb-3">Last workshop of the year starts in</p>
+              <p className="text-white/40 text-xs uppercase tracking-widest mb-3">Next workshop starts in</p>
               <div className="grid grid-cols-4 gap-3 max-w-xs">
                 {[
                   { value: days, label: "Days" },
@@ -162,7 +168,7 @@ export default function Hero() {
               src="/michaela-skate.webp"
               alt="Michaela skating, Houston Skate Project"
               fill
-              className="object-cover object-top"
+              className="object-cover object-[center_25%]"
               priority
               unoptimized
             />
