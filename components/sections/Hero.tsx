@@ -11,7 +11,9 @@ const SNOWFLAKES = [
   { left: "3%", size: 12, duration: 11, delay: 0, opacity: 0.5 },
   { left: "9%", size: 8, duration: 9, delay: 3.5, opacity: 0.35 },
   { left: "15%", size: 15, duration: 14, delay: 1.5, opacity: 0.55 },
+  { left: "24%", size: 6, duration: 8.5, delay: 5.5, opacity: 0.3 },
   { left: "40%", size: 7, duration: 10, delay: 6, opacity: 0.25 },
+  { left: "50%", size: 10, duration: 12.5, delay: 2.8, opacity: 0.35 },
   { left: "58%", size: 9, duration: 9.5, delay: 2, opacity: 0.35 },
   { left: "66%", size: 16, duration: 13, delay: 4.5, opacity: 0.5 },
   { left: "78%", size: 10, duration: 10.5, delay: 0.5, opacity: 0.4 },
@@ -25,29 +27,32 @@ const SNOWFLAKES = [
 // of the headline.
 const SPARKLES = [
   { left: "2%", top: "18%", size: 14, delay: 0 },
-  { left: "41%", top: "8%", size: 10, delay: 0.8 },
+  { left: "22%", top: "32%", size: 9, delay: 1.3 },
+  { left: "41%", top: "16%", size: 10, delay: 0.8 },
   { left: "46%", top: "62%", size: 12, delay: 1.6 },
-  { left: "63%", top: "4%", size: 11, delay: 0.4 },
+  { left: "63%", top: "16%", size: 11, delay: 0.4 },
+  { left: "80%", top: "70%", size: 10, delay: 2.1 },
   { left: "96%", top: "46%", size: 13, delay: 1.1 },
 ];
 
-// A symmetric swag-garland path for the string lights: three even scallops
-// that start and end at the same height (|sin|, not sin, so the two ends
-// pin level with each other instead of drooping lower on one side), sampled
-// finely so the curve reads smoothly. Bulbs sit at evenly spaced points.
-const GARLAND_WIDTH = 300;
-const GARLAND_VIEW_HEIGHT = 22;
-const GARLAND_SCALLOPS = 3;
-const garlandY = (t: number) => 4 + 14 * Math.abs(Math.sin(t * Math.PI * GARLAND_SCALLOPS));
-const GARLAND_PATH = Array.from({ length: 49 }, (_, i) => {
-  const t = i / 48;
-  const x = t * GARLAND_WIDTH;
-  const y = garlandY(t);
+// Lights strung along a wire at the very top of the page, with bulbs
+// dangling down at varying lengths — like lights hung along the top of a
+// storefront window, rather than pinned to the photo itself.
+const WIRE_WIDTH = 1000;
+const WIRE_VIEW_HEIGHT = 60;
+const wireY = (t: number) => 4 + 2 * Math.sin(t * Math.PI * 5);
+const WIRE_PATH = Array.from({ length: 81 }, (_, i) => {
+  const t = i / 80;
+  const x = t * WIRE_WIDTH;
+  const y = wireY(t);
   return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
 }).join(" ");
-const GARLAND_BULBS = Array.from({ length: 11 }, (_, i) => {
-  const t = i / 10;
-  return { x: t * GARLAND_WIDTH, y: garlandY(t) };
+const DROP_LENGTHS = [8, 15, 7, 17, 9, 14, 6, 16, 8, 14, 7, 17, 9, 13, 6, 15, 8];
+const HANGING_LIGHTS = DROP_LENGTHS.map((drop, i) => {
+  const t = i / (DROP_LENGTHS.length - 1);
+  const x = t * WIRE_WIDTH;
+  const y0 = wireY(t);
+  return { x, y0, y1: y0 + drop };
 });
 const BULB_COLORS = ["#8B5E3C", "#2D5A3D", "#D4A86A"];
 
@@ -116,7 +121,7 @@ export default function Hero() {
       </div>
 
       {/* Ambient sparkle */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden hidden sm:block">
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {SPARKLES.map((s, i) => (
           <Sparkle
             key={i}
@@ -131,6 +136,26 @@ export default function Hero() {
         {[18, 26, 16, 22, 30, 17, 24].map((size, i) => (
           <TreePine key={i} className="text-forest" style={{ width: size, height: size }} />
         ))}
+      </div>
+
+      {/* Lights strung along the very top of the page */}
+      <div className="absolute left-0 right-0 top-[88px] sm:top-[96px] lg:top-[112px] h-8 sm:h-9 lg:h-10 pointer-events-none">
+        <svg viewBox={`0 0 ${WIRE_WIDTH} ${WIRE_VIEW_HEIGHT}`} preserveAspectRatio="none" className="w-full h-full overflow-visible">
+          <path d={WIRE_PATH} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
+          {HANGING_LIGHTS.map((b, i) => (
+            <g key={i}>
+              <line x1={b.x} y1={b.y0} x2={b.x} y2={b.y1} stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
+              <circle
+                cx={b.x}
+                cy={b.y1}
+                r="5"
+                fill={BULB_COLORS[i % BULB_COLORS.length]}
+                className="twinkle-light"
+                style={{ animationDelay: `${i * 0.22}s`, filter: `drop-shadow(0 0 5px ${BULB_COLORS[i % BULB_COLORS.length]})` }}
+              />
+            </g>
+          ))}
+        </svg>
       </div>
 
       <div className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 lg:pt-32 pb-12 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
@@ -208,24 +233,6 @@ export default function Hero() {
           <div className="absolute -inset-8 bg-crimson/20 rounded-[2.5rem] blur-3xl pointer-events-none" />
 
           <div className="absolute -inset-3 border-2 border-crimson/40 rounded-3xl" />
-
-          {/* Garland string lights, pinned to the same edges as the border frame */}
-          <div className="absolute -top-5 -left-3 -right-3 pointer-events-none">
-            <svg viewBox={`0 0 ${GARLAND_WIDTH} ${GARLAND_VIEW_HEIGHT}`} preserveAspectRatio="none" className="w-full h-6 overflow-visible">
-              <path d={GARLAND_PATH} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" />
-              {GARLAND_BULBS.map((b, i) => (
-                <circle
-                  key={i}
-                  cx={b.x}
-                  cy={b.y}
-                  r="3.2"
-                  fill={BULB_COLORS[i % BULB_COLORS.length]}
-                  className="twinkle-light"
-                  style={{ animationDelay: `${i * 0.25}s`, filter: `drop-shadow(0 0 4px ${BULB_COLORS[i % BULB_COLORS.length]})` }}
-                />
-              ))}
-            </svg>
-          </div>
 
           <div className="relative rounded-2xl overflow-hidden bg-sand/20 aspect-[3/4] shadow-crimson-glow-lg">
             <Image
