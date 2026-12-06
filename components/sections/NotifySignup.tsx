@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import FestiveSnow from "@/components/ui/FestiveSnow";
 
 export default function NotifySignup() {
   const [firstName, setFirstName] = useState("");
@@ -35,6 +36,7 @@ export default function NotifySignup() {
     <section className="section-pad bg-cream relative overflow-hidden">
       {/* Top divider */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sand to-transparent" />
+      <FestiveSnow />
 
       {/* Warm light glows */}
       <div className="absolute top-0 left-1/4 w-96 h-64 rounded-full pointer-events-none opacity-40"

@@ -104,7 +104,7 @@ body {
 .float-up      { animation: floatUp 3s ease-in-out infinite; }
 .float-down    { animation: floatDown 3.5s ease-in-out 0.5s infinite; }
 .bounce-slow   { animation: bounce 1.5s ease-in-out infinite; }
-.snowflake     { position: absolute; top: -10%; color: #fff; pointer-events: none; animation: snowfall linear infinite; }
+.snowflake     { position: absolute; top: -10%; pointer-events: none; animation: snowfall linear infinite; }
 .twinkle-light { animation: twinkle 2s ease-in-out infinite; }
 .badge-pulse   { animation: badgePulse 2.8s ease-in-out infinite; }
 

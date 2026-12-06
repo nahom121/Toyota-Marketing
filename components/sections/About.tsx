@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Trophy, Heart, Users } from "lucide-react";
+import FestiveSnow from "@/components/ui/FestiveSnow";
 
 const pillars = [
   {
@@ -27,6 +28,7 @@ export default function About() {
     <section id="about" className="section-pad bg-cream-dark relative overflow-hidden">
       {/* Subtle top rule */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sand to-transparent" />
+      <FestiveSnow />
 
       <div className="max-w-7xl mx-auto container-pad">
         {/* Section header */}

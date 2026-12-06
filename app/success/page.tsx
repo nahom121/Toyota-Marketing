@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { CheckCircle, Instagram, Music2, Calendar } from "lucide-react";
 import { Suspense } from "react";
+import FestiveSnow from "@/components/ui/FestiveSnow";
 
 type ConfirmData = {
   name: string;
@@ -30,7 +31,8 @@ function SuccessContent() {
   }, [sessionId]);
 
   return (
-    <main className="min-h-screen bg-cream flex items-center justify-center px-4 py-16">
+    <main className="min-h-screen bg-cream flex items-center justify-center px-4 py-16 relative overflow-hidden">
+      <FestiveSnow />
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}

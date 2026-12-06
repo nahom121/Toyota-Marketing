@@ -102,7 +102,7 @@ export default function Hero() {
         {SNOWFLAKES.map((f, i) => (
           <Snowflake
             key={i}
-            className="snowflake"
+            className="snowflake text-white"
             style={{
               left: f.left,
               width: f.size,

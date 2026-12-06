@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { Check, Minus, Plus, ShoppingCart, User, Phone, Mail, Bell } from "lucide-react";
+import FestiveSnow from "@/components/ui/FestiveSnow";
 import { FORCE_SOLD_OUT, getVisibleWorkshopDates, SLOTS_BY_DATE, SLOT_CAPACITIES_BY_DATE, SLOT_LEVELS_BY_DATE, SLOT_START_UTC_MS_BY_DATE, SLOT_CAPACITY, displayTime } from "@/lib/slots";
 import type { WorkshopDate } from "@/lib/slots";
 
@@ -161,6 +162,14 @@ export default function Registration() {
     }
   }, [now]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // With only one workshop open, skip the date-picker step entirely and go
+  // straight to session selection for it.
+  useEffect(() => {
+    if (!selectedDate && WORKSHOP_DATES.length === 1) {
+      setSelectedDate(WORKSHOP_DATES[0].value);
+    }
+  }, [WORKSHOP_DATES, selectedDate]);
+
   const SLOTS = selectedDate ? SLOTS_BY_DATE[selectedDate] : [];
   const SLOT_LEVELS = selectedDate ? SLOT_LEVELS_BY_DATE[selectedDate] : {};
   const SLOT_CAPACITIES = selectedDate ? SLOT_CAPACITIES_BY_DATE[selectedDate] : {};
@@ -283,6 +292,7 @@ export default function Registration() {
   return (
     <section id="tickets" ref={sectionRef} className="section-pad bg-cream relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-sand to-transparent" />
+      <FestiveSnow />
 
       <div className="max-w-3xl mx-auto container-pad relative z-10">
         {/* Header */}
@@ -338,6 +348,19 @@ export default function Registration() {
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3 }}
               >
+                {WORKSHOP_DATES.length === 1 ? (
+                  /* Only one workshop open — show it directly instead of a picker */
+                  <div className="rounded-2xl p-4 border-2 border-forest/30 bg-forest/5 mb-6 flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                      <p className="font-display text-lg text-charcoal">{WORKSHOP_DATES[0].dayLabel}</p>
+                      <p className="text-ink-muted text-xs mt-0.5">ZIP {WORKSHOP_DATES[0].zip}</p>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-forest bg-forest/10 border border-forest/30 px-2.5 py-1 rounded-md">
+                      🎄 Last Workshop of the Year
+                    </span>
+                  </div>
+                ) : (
+                <>
                 <h3 className="font-display text-2xl text-charcoal mb-1">Pick your workshop date</h3>
 
                 {/* Date selector */}
@@ -365,6 +388,8 @@ export default function Registration() {
                     );
                   })}
                 </div>
+                </>
+                )}
 
                 {selectedDate && (
                 <>
