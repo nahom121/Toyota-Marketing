@@ -35,26 +35,6 @@ const SPARKLES = [
   { left: "96%", top: "46%", size: 13, delay: 1.1 },
 ];
 
-// Lights strung along a wire at the very top of the page, with bulbs
-// dangling down at varying lengths — like lights hung along the top of a
-// storefront window, rather than pinned to the photo itself.
-const WIRE_WIDTH = 1000;
-const WIRE_VIEW_HEIGHT = 60;
-const wireY = (t: number) => 4 + 2 * Math.sin(t * Math.PI * 5);
-const WIRE_PATH = Array.from({ length: 81 }, (_, i) => {
-  const t = i / 80;
-  const x = t * WIRE_WIDTH;
-  const y = wireY(t);
-  return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-}).join(" ");
-const DROP_LENGTHS = [8, 15, 7, 17, 9, 14, 6, 16, 8, 14, 7, 17, 9, 13, 6, 15, 8];
-const HANGING_LIGHTS = DROP_LENGTHS.map((drop, i) => {
-  const t = i / (DROP_LENGTHS.length - 1);
-  const x = t * WIRE_WIDTH;
-  const y0 = wireY(t);
-  return { x, y0, y1: y0 + drop };
-});
-const BULB_COLORS = ["#8B5E3C", "#2D5A3D", "#D4A86A"];
 
 function useCountdown(targetDate: Date) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -136,26 +116,6 @@ export default function Hero() {
         {[18, 26, 16, 22, 30, 17, 24].map((size, i) => (
           <TreePine key={i} className="text-forest" style={{ width: size, height: size }} />
         ))}
-      </div>
-
-      {/* Lights strung along the very top of the page */}
-      <div className="absolute left-0 right-0 top-[88px] sm:top-[96px] lg:top-[112px] h-8 sm:h-9 lg:h-10 pointer-events-none">
-        <svg viewBox={`0 0 ${WIRE_WIDTH} ${WIRE_VIEW_HEIGHT}`} preserveAspectRatio="none" className="w-full h-full overflow-visible">
-          <path d={WIRE_PATH} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="1.5" />
-          {HANGING_LIGHTS.map((b, i) => (
-            <g key={i}>
-              <line x1={b.x} y1={b.y0} x2={b.x} y2={b.y1} stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
-              <circle
-                cx={b.x}
-                cy={b.y1}
-                r="5"
-                fill={BULB_COLORS[i % BULB_COLORS.length]}
-                className="twinkle-light"
-                style={{ animationDelay: `${i * 0.22}s`, filter: `drop-shadow(0 0 5px ${BULB_COLORS[i % BULB_COLORS.length]})` }}
-              />
-            </g>
-          ))}
-        </svg>
       </div>
 
       <div className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 lg:pt-32 pb-12 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
