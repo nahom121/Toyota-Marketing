@@ -358,9 +358,14 @@ export default function Registration() {
                   /* Only one workshop open — show it directly instead of a picker.
                      The date + "last workshop" framing is already in the big
                      heading above, so this just needs the practical detail (ZIP). */
-                  <div className="rounded-2xl p-4 border-2 border-crimson/30 bg-crimson/5 mb-6 flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-crimson shrink-0" />
-                    <p className="text-charcoal text-lg font-bold">ZIP {WORKSHOP_DATES[0].zip}</p>
+                  <div className="rounded-2xl p-4 border-2 border-crimson/30 bg-crimson/5 mb-6">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-5 h-5 text-crimson shrink-0" />
+                      <p className="text-charcoal text-lg font-bold">North Side · {WORKSHOP_DATES[0].zip}</p>
+                    </div>
+                    <p className="text-ink-muted text-xs mt-2">
+                      These are pop-up workshops held in different locations. This week we&apos;ll be in the {WORKSHOP_DATES[0].zip} area code. Once you register, you&apos;ll receive a confirmation email with the exact address.
+                    </p>
                   </div>
                 ) : (
                 <>
