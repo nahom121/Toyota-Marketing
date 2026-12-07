@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ChevronDown, Snowflake } from "lucide-react";
-import { FORCE_SOLD_OUT } from "@/lib/slots";
+import { FORCE_SOLD_OUT, getVisibleWorkshopDates } from "@/lib/slots";
 
 // A light dusting of falling snow — a small seasonal touch, not a full
 // holiday takeover, so it reads nicely regardless of what anyone celebrates.
@@ -42,6 +42,7 @@ function useCountdown(targetDate: Date) {
 export default function Hero() {
   const eventDate = new Date("2026-12-13T10:00:00");
   const { days, hours, minutes, seconds } = useCountdown(eventDate);
+  const zip = getVisibleWorkshopDates()[0]?.zip;
 
   const scrollTo = (href: string) => {
     const el = document.querySelector(href);
@@ -92,6 +93,7 @@ export default function Hero() {
             <div>
               <div className="font-display text-xl text-sand leading-tight">December 13th</div>
               <div className="text-white/70 text-[11px] font-bold uppercase tracking-wider leading-tight">Last Workshop of the Year</div>
+              {zip && <div className="text-white text-sm font-bold mt-1">ZIP {zip}</div>}
             </div>
           </div>
 

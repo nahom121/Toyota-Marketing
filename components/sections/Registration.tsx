@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
-import { Check, Minus, Plus, ShoppingCart, User, Phone, Mail, Bell } from "lucide-react";
+import { Check, Minus, Plus, ShoppingCart, User, Phone, Mail, Bell, MapPin } from "lucide-react";
 import { FORCE_SOLD_OUT, getVisibleWorkshopDates, SLOTS_BY_DATE, SLOT_CAPACITIES_BY_DATE, SLOT_LEVELS_BY_DATE, SLOT_START_UTC_MS_BY_DATE, SLOT_CAPACITY, displayTime } from "@/lib/slots";
 import type { WorkshopDate } from "@/lib/slots";
 
@@ -358,8 +358,9 @@ export default function Registration() {
                   /* Only one workshop open — show it directly instead of a picker.
                      The date + "last workshop" framing is already in the big
                      heading above, so this just needs the practical detail (ZIP). */
-                  <div className="rounded-2xl p-4 border-2 border-crimson/30 bg-crimson/5 mb-6">
-                    <p className="text-ink-muted text-xs">ZIP {WORKSHOP_DATES[0].zip}</p>
+                  <div className="rounded-2xl p-4 border-2 border-crimson/30 bg-crimson/5 mb-6 flex items-center gap-2">
+                    <MapPin className="w-5 h-5 text-crimson shrink-0" />
+                    <p className="text-charcoal text-lg font-bold">ZIP {WORKSHOP_DATES[0].zip}</p>
                   </div>
                 ) : (
                 <>
