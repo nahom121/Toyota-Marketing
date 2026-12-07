@@ -87,9 +87,12 @@ export default function Hero() {
         <div className="order-2 lg:order-1">
 
           {/* Festive callout */}
-          <div className="hero-badge inline-flex items-center gap-2 bg-forest/20 border border-forest/40 rounded-full px-4 py-1.5 mb-4">
-            <span className="text-base leading-none">🛼</span>
-            <span className="text-sand text-xs font-bold uppercase tracking-wide">1 More Workshop of the Year!</span>
+          <div className="hero-badge inline-flex items-center gap-3 bg-forest/20 border-2 border-forest/50 rounded-2xl px-5 py-3 mb-6 shadow-[0_0_24px_rgba(45,90,61,0.3)]">
+            <span className="text-2xl leading-none">🛼</span>
+            <div>
+              <div className="font-display text-xl text-sand leading-tight">December 13th</div>
+              <div className="text-white/70 text-[11px] font-bold uppercase tracking-wider leading-tight">Last Workshop of the Year</div>
+            </div>
           </div>
 
           {/* Eyebrow */}
