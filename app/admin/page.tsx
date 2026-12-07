@@ -402,33 +402,10 @@ export default function AdminPage() {
 
       const match = nameMatch;
 
-      // Figure out which half of the booking matched (bundles record two
-      // sessions as "time_slot + second_time_slot") so the right metadata
-      // field gets updated.
-      const matchedSlots = match.timeSlot.split("+").map((s) => s.trim());
-      const slotField = matchedSlots[1] === tf.fromSlot && matchedSlots[0] !== tf.fromSlot ? "second_time_slot" : "time_slot";
-
-      // Actually move the registration in Stripe — capacity is always
-      // computed live from session metadata, so without this the person
-      // keeps counting against their old slot and never counts against
-      // the new one.
-      const toFilter = WORKSHOP_TO_FILTER[tf.toWorkshop];
-      const moveRes = await fetch(`/api/admin/transfer-session?password=${encodeURIComponent(password)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: match.sessionId, toFilter, toSlot: tf.toSlot, slotField }),
-      });
-      if (!moveRes.ok) {
-        const d = await moveRes.json().catch(() => ({}));
-        setTfError(d.error || "Could not move the registration. Try again.");
-        return;
-      }
-
       const entry: Transfer = { ...tf, id: Date.now().toString(), addedAt: new Date().toISOString() };
       saveTransfers([entry, ...transfers]);
       setTf({ name: "", phone: "", fromWorkshop: WORKSHOPS[1], fromSlot: "9:00 AM", toWorkshop: WORKSHOPS[0], toSlot: "10:00 AM", note: "" });
       setShowTransferForm(false);
-      fetchData(password, eventFilter);
     } catch {
       setTfError("Something went wrong. Try again.");
     } finally {
@@ -783,7 +760,7 @@ export default function AdminPage() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-display text-xl text-charcoal">Transfers</h2>
-              <p className="text-ink-muted text-xs mt-0.5">Moves the registration to the new session in Stripe, so it counts against the new slot's capacity instead of the old one</p>
+              <p className="text-ink-muted text-xs mt-0.5">Manual ticket transfers, for record keeping only. Does not affect capacity</p>
             </div>
             <button
               onClick={() => setShowTransferForm(!showTransferForm)}
