@@ -77,6 +77,7 @@ export async function POST(request: NextRequest) {
         type: "discount",
         percentOff: discount.percentOff,
         validDates: discount.validDates,
+        ...(discount.validSlots ? { validSlots: discount.validSlots } : {}),
       });
     }
 

@@ -142,6 +142,7 @@ export default function Registration() {
   const [promoSlot, setPromoSlot] = useState<Slot | null>(null);
   const [discountPercent, setDiscountPercent] = useState(0);
   const [discountValidDates, setDiscountValidDates] = useState<WorkshopDate[]>([]);
+  const [discountValidSlots, setDiscountValidSlots] = useState<string[] | null>(null);
   const [promoError, setPromoError] = useState("");
   const [promoLoading, setPromoLoading] = useState(false);
   const [showPromo, setShowPromo] = useState(false);
@@ -208,7 +209,11 @@ export default function Registration() {
     });
   }, [ticketCount]);
 
-  const discountEligible = promoType === "discount" && !!selectedDate && discountValidDates.includes(selectedDate);
+  const discountEligible =
+    promoType === "discount" &&
+    !!selectedDate &&
+    discountValidDates.includes(selectedDate) &&
+    (!discountValidSlots || (!!selectedSlot && discountValidSlots.includes(selectedSlot)));
   const perTicketPrice = discountEligible ? Math.round(TICKET_PRICE * (1 - discountPercent / 100) * 100) / 100 : TICKET_PRICE;
   const total = Math.round(ticketCount * perTicketPrice * 100) / 100;
 
@@ -232,6 +237,7 @@ export default function Registration() {
         setPromoType("discount");
         setDiscountPercent(data.percentOff);
         setDiscountValidDates(data.validDates as WorkshopDate[]);
+        setDiscountValidSlots((data.validSlots as string[] | undefined) ?? null);
         setPromoApplied(true);
         setShowPromo(false);
       } else {
@@ -501,9 +507,14 @@ export default function Registration() {
                       <Check className="w-4 h-4 text-crimson shrink-0" />
                       <p className="text-sm text-crimson font-semibold">{promoCode} applied · {discountPercent}% off</p>
                     </div>
-                    {!discountEligible && (
+                    {!discountEligible && selectedDate && !discountValidDates.includes(selectedDate) && (
                       <p className="text-xs text-crimson/80 mt-1 ml-6">
                         Not valid for this date. Valid for {discountValidDates.map((d) => WORKSHOP_DATES.find((w) => w.value === d)?.shortLabel || d).join(" & ")} only.
+                      </p>
+                    )}
+                    {!discountEligible && selectedDate && discountValidDates.includes(selectedDate) && discountValidSlots && (
+                      <p className="text-xs text-crimson/80 mt-1 ml-6">
+                        Only valid for the {discountValidSlots.map(displayTime).join(" & ")} session.
                       </p>
                     )}
                   </div>

@@ -267,7 +267,10 @@ export const SLOT_START_UTC_MS_BY_DATE: Record<WorkshopDate, Record<string, numb
 // through 11:59 PM CST on Nov 27, 2026.
 // ROLLBACK5: $5 off a $25 ticket (20%), valid for the Dec 13 workshop, good
 // through 11:59 PM CST on Friday, Dec 11, 2026.
-export const DISCOUNT_CODES: Record<string, { percentOff: number; validDates: WorkshopDate[]; expiresAt: number; singleUse?: boolean }> = {
+// PREBEGFREE: 100% off, single use, valid only for the Dec 13 10:00 AM
+// Pre-Beginner session — still goes through normal capacity, so it just
+// claims one spot in that session rather than adding an extra one.
+export const DISCOUNT_CODES: Record<string, { percentOff: number; validDates: WorkshopDate[]; validSlots?: string[]; expiresAt: number; singleUse?: boolean }> = {
   SKATEHSP: {
     percentOff: 15,
     validDates: ["October 21, 2026", "October 25, 2026"],
@@ -282,6 +285,13 @@ export const DISCOUNT_CODES: Record<string, { percentOff: number; validDates: Wo
     percentOff: 20,
     validDates: ["December 13, 2026"],
     expiresAt: new Date("2026-12-12T05:59:00Z").getTime(),
+  },
+  PREBEGFREE: {
+    percentOff: 100,
+    validDates: ["December 13, 2026"],
+    validSlots: ["10:00 AM"],
+    expiresAt: new Date("2026-12-13T16:00:00Z").getTime(),
+    singleUse: true,
   },
 };
 

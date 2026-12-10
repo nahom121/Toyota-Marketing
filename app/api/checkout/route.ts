@@ -68,6 +68,9 @@ export async function POST(request: NextRequest) {
       if (!discount.validDates.includes(workshopDate)) {
         return NextResponse.json({ error: "This code is not valid for this workshop date." }, { status: 400 });
       }
+      if (discount.validSlots && (!discount.validSlots.includes(timeSlot) || (isBundle && !discount.validSlots.includes(secondSlot)))) {
+        return NextResponse.json({ error: `This code is only valid for the ${displayTime(discount.validSlots[0])} session.` }, { status: 400 });
+      }
       unitAmount = Math.round(baseUnitAmount * (1 - discount.percentOff / 100));
     } else if (promoUpper) {
       const promo = PROMO_CODES[promoUpper];
