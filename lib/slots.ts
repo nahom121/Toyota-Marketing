@@ -129,7 +129,7 @@ export const SLOT_CAPACITIES_BY_DATE: Record<WorkshopDate, Record<string, number
   "November 18, 2026": { "6:30 PM": 30, "7:30 PM": 30 },
   "November 22, 2026": { "12:30 PM": 30, "1:30 PM": 30, "2:30 PM": 30, "3:30 PM": 30 },
   "November 29, 2026": { "9:00 AM": 30, "10:00 AM": 30, "11:00 AM": 30, "11:00 AM (Advanced)": 30 },
-  "December 13, 2026": { "10:00 AM": 30, "11:00 AM": 30, "12:00 PM": 30, "1:00 PM": 30 },
+  "December 13, 2026": { "10:00 AM": 31, "11:00 AM": 30, "12:00 PM": 30, "1:00 PM": 30 },
 };
 
 const PRE_BEGINNER = {
