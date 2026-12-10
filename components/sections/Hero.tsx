@@ -93,7 +93,7 @@ export default function Hero() {
             <div>
               <div className="font-display text-xl text-sand leading-tight">December 13th</div>
               <div className="text-white/70 text-[11px] font-bold uppercase tracking-wider leading-tight">Last Workshop of the Year</div>
-              {zip && <div className="text-white text-sm font-bold mt-1">ZIP {zip}</div>}
+              {zip && <div className="text-white text-sm font-bold mt-1">Houston, TX · ZIP {zip}</div>}
             </div>
           </div>
 
