@@ -305,10 +305,11 @@ export default function AdminPage() {
   const [subscriberSearch, setSubscriberSearch] = useState("");
   const [campaignSubject, setCampaignSubject] = useState("");
   const [campaignMessage, setCampaignMessage] = useState("");
-  const [campaignSegments, setCampaignSegments] = useState<Record<"full_list" | "never_attended" | "past_customers", boolean>>({
+  const [campaignSegments, setCampaignSegments] = useState<Record<"full_list" | "never_attended" | "past_customers" | "past_customers_excl_current", boolean>>({
     full_list: false,
     never_attended: false,
     past_customers: false,
+    past_customers_excl_current: false,
   });
   const [campaignId, setCampaignId] = useState<string | null>(null);
   const [campaignPreview, setCampaignPreview] = useState<{ uniqueRecipients: number; breakdown: Record<string, number> } | null>(null);
@@ -1129,12 +1130,13 @@ export default function AdminPage() {
             </p>
           </div>
           <div className="bg-cream-light border border-charcoal/10 rounded-2xl p-5 space-y-4">
-            <div className="grid sm:grid-cols-3 gap-3">
+            <div className="grid sm:grid-cols-2 gap-3">
               {(
                 [
                   { key: "full_list" as const, label: "Full Subscriber List" },
                   { key: "never_attended" as const, label: "Never Attended a Workshop" },
                   { key: "past_customers" as const, label: "Past Workshop Customers" },
+                  { key: "past_customers_excl_current" as const, label: "Past Customers (Excluding Current Workshop)" },
                 ]
               ).map(({ key, label }) => (
                 <label
@@ -1251,7 +1253,7 @@ export default function AdminPage() {
                     setCampaignSendStatus("success");
                     setCampaignSubject("");
                     setCampaignMessage("");
-                    setCampaignSegments({ full_list: false, never_attended: false, past_customers: false });
+                    setCampaignSegments({ full_list: false, never_attended: false, past_customers: false, past_customers_excl_current: false });
                     setCampaignPreview(null);
                     setCampaignId(null);
                   } catch (err: unknown) {

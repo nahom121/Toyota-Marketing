@@ -48,11 +48,12 @@ function isCompletedSession(s: Stripe.Checkout.Session): boolean {
   return charge?.refunded !== true;
 }
 
-// Every email address that has ever completed a (non-refunded) workshop
-// checkout, across all workshops ever run — not scoped to one event window,
-// since "has this person ever attended" needs the whole history.
-export async function fetchAllAttendeeEmails(stripe: Stripe): Promise<Set<string>> {
-  const emails = new Set<string>();
+// Every completed (non-refunded) workshop checkout ever created — not
+// scoped to one event window, since "has this person ever attended" and
+// "are they registered for the current workshop" both need the whole
+// history in one pass.
+export async function fetchAllCompletedSessions(stripe: Stripe): Promise<Stripe.Checkout.Session[]> {
+  const sessions: Stripe.Checkout.Session[] = [];
   let hasMore = true;
   let startingAfter: string | undefined;
   while (hasMore) {
@@ -62,30 +63,55 @@ export async function fetchAllAttendeeEmails(stripe: Stripe): Promise<Set<string
       ...(startingAfter ? { starting_after: startingAfter } : {}),
     });
     for (const s of page.data) {
-      if (!isCompletedSession(s)) continue;
-      if (s.customer_email) emails.add(normalizeEmail(s.customer_email));
+      if (isCompletedSession(s)) sessions.push(s);
     }
     hasMore = page.has_more;
     if (page.data.length > 0) startingAfter = page.data[page.data.length - 1].id;
   }
+  return sessions;
+}
+
+export function emailsFromSessions(sessions: Stripe.Checkout.Session[]): Set<string> {
+  const emails = new Set<string>();
+  for (const s of sessions) {
+    if (s.customer_email) emails.add(normalizeEmail(s.customer_email));
+  }
   return emails;
 }
 
-export type SegmentKey = "full_list" | "never_attended" | "past_customers";
+export function emailsForWorkshopDate(sessions: Stripe.Checkout.Session[], dateLabel: string): Set<string> {
+  const emails = new Set<string>();
+  for (const s of sessions) {
+    if (s.metadata?.date !== dateLabel) continue;
+    if (s.customer_email) emails.add(normalizeEmail(s.customer_email));
+  }
+  return emails;
+}
+
+export type SegmentKey = "full_list" | "never_attended" | "past_customers" | "past_customers_excl_current";
 
 export const SEGMENT_LABELS: Record<SegmentKey, string> = {
   full_list: "Full Subscriber List",
   never_attended: "Never Attended a Workshop",
   past_customers: "Past Workshop Customers",
+  past_customers_excl_current: "Past Customers (Excluding Current Workshop)",
 };
+
+export interface SegmentContext {
+  attendeeEmails: Set<string>; // anyone who has ever completed a workshop
+  currentWorkshopEmails: Set<string>; // registered for the upcoming/current workshop
+}
 
 // A subscriber belongs to a segment based on their attendance history.
 // Unsubscribed contacts are excluded from every segment — this is the one
 // place that enforces "respect unsubscribe preferences" for campaign sends.
-export function inSegment(segment: SegmentKey, sub: SubscriberRecord, attendeeEmails: Set<string>): boolean {
+export function inSegment(segment: SegmentKey, sub: SubscriberRecord, ctx: SegmentContext): boolean {
   if (sub.unsubscribed) return false;
   if (segment === "full_list") return true;
-  const attended = attendeeEmails.has(sub.email);
+  const attended = ctx.attendeeEmails.has(sub.email);
   if (segment === "never_attended") return !attended;
-  return attended; // past_customers
+  if (segment === "past_customers") return attended;
+  // past_customers_excl_current: attended a past workshop, but is not
+  // currently registered for the one that's open for registration now.
+  return attended && !ctx.currentWorkshopEmails.has(sub.email);
 }

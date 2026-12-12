@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import { Resend } from "resend";
 import { NextRequest, NextResponse } from "next/server";
-import { fetchAllSubscribers, fetchAllAttendeeEmails } from "@/lib/campaign";
+import { fetchAllSubscribers, fetchAllCompletedSessions, emailsFromSessions } from "@/lib/campaign";
 
 export async function GET(request: NextRequest) {
   const password = request.nextUrl.searchParams.get("password");
@@ -20,10 +20,11 @@ export async function GET(request: NextRequest) {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
-    const [subs, attendeeEmails] = await Promise.all([
+    const [subs, sessions] = await Promise.all([
       fetchAllSubscribers(resend, process.env.RESEND_AUDIENCE_ID),
-      fetchAllAttendeeEmails(stripe),
+      fetchAllCompletedSessions(stripe),
     ]);
+    const attendeeEmails = emailsFromSessions(sessions);
 
     const subscribers = subs
       .map((s) => ({

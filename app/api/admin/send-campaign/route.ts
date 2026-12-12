@@ -3,14 +3,18 @@ import { Resend } from "resend";
 import { NextRequest, NextResponse } from "next/server";
 import {
   fetchAllSubscribers,
-  fetchAllAttendeeEmails,
+  fetchAllCompletedSessions,
+  emailsFromSessions,
+  emailsForWorkshopDate,
   inSegment,
   SegmentKey,
+  SegmentContext,
   SubscriberRecord,
 } from "@/lib/campaign";
+import { getVisibleWorkshopDates } from "@/lib/slots";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.houstonskateproject.org";
-const VALID_SEGMENTS: SegmentKey[] = ["full_list", "never_attended", "past_customers"];
+const VALID_SEGMENTS: SegmentKey[] = ["full_list", "never_attended", "past_customers", "past_customers_excl_current"];
 
 // Sending is paced to respect Resend's rate limit, so give this route
 // more time on hosts that support a longer serverless function duration.
@@ -50,19 +54,29 @@ export async function POST(request: NextRequest) {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
-    const [subscribers, attendeeEmails] = await Promise.all([
+    const [subscribers, sessions] = await Promise.all([
       fetchAllSubscribers(resend, process.env.RESEND_AUDIENCE_ID),
-      fetchAllAttendeeEmails(stripe),
+      fetchAllCompletedSessions(stripe),
     ]);
+    const currentWorkshopDate = getVisibleWorkshopDates()[0]?.value;
+    const ctx: SegmentContext = {
+      attendeeEmails: emailsFromSessions(sessions),
+      currentWorkshopEmails: currentWorkshopDate ? emailsForWorkshopDate(sessions, currentWorkshopDate) : new Set(),
+    };
 
     // Union of everyone in any selected segment, deduped by normalized email
     // so a person in more than one selected segment is only counted/emailed
     // once for this campaign.
     const recipients = new Map<string, SubscriberRecord>();
-    const breakdown: Record<SegmentKey, number> = { full_list: 0, never_attended: 0, past_customers: 0 };
+    const breakdown: Record<SegmentKey, number> = {
+      full_list: 0,
+      never_attended: 0,
+      past_customers: 0,
+      past_customers_excl_current: 0,
+    };
     for (const segment of segments) {
       for (const sub of subscribers) {
-        if (!inSegment(segment, sub, attendeeEmails)) continue;
+        if (!inSegment(segment, sub, ctx)) continue;
         breakdown[segment]++;
         if (!recipients.has(sub.email)) recipients.set(sub.email, sub);
       }
