@@ -299,6 +299,10 @@ export default function AdminPage() {
   const [removeStatus, setRemoveStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [removeResult, setRemoveResult] = useState("");
   const [announceError, setAnnounceError] = useState("");
+  const [subscribers, setSubscribers] = useState<{ email: string; firstName: string; unsubscribed: boolean; createdAt: string }[] | null>(null);
+  const [subscribersStatus, setSubscribersStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [subscribersError, setSubscribersError] = useState("");
+  const [subscriberSearch, setSubscriberSearch] = useState("");
   const attendanceRef = useRef<Record<string, string>>({});
   const notesRef = useRef<Record<string, string>>({});
   useEffect(() => { attendanceRef.current = attendance; }, [attendance]);
@@ -1007,6 +1011,90 @@ export default function AdminPage() {
                   : `Send to ${FILTER_TO_WORKSHOP[eventFilter]} Registrants`}
               </button>
             </div>
+          </div>
+        </div>
+
+        {/* Who's opted in to receive updates */}
+        <div className="mt-12">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-xl text-charcoal">Email List Subscribers</h2>
+              <p className="text-ink-muted text-xs mt-0.5">
+                Everyone currently in your Resend audience, opted in to receive announcements and workshop emails.
+              </p>
+            </div>
+            <button
+              onClick={async () => {
+                setSubscribersStatus("loading");
+                setSubscribersError("");
+                try {
+                  const res = await fetch(`/api/admin/subscribers?password=${encodeURIComponent(password)}`);
+                  const data = await res.json();
+                  if (!res.ok) throw new Error(data.error || "Failed");
+                  setSubscribers(data.subscribers);
+                  setSubscribersStatus("idle");
+                } catch (err: unknown) {
+                  setSubscribersError(err instanceof Error ? err.message : "Something went wrong.");
+                  setSubscribersStatus("error");
+                }
+              }}
+              disabled={subscribersStatus === "loading"}
+              className="btn-secondary px-5 py-2 text-sm disabled:opacity-50 shrink-0"
+            >
+              {subscribersStatus === "loading" ? "Loading…" : subscribers ? "Refresh List" : "Load List"}
+            </button>
+          </div>
+          <div className="bg-cream-light border border-charcoal/10 rounded-2xl p-5 space-y-3">
+            {subscribersStatus === "error" && <p className="text-crimson text-sm">{subscribersError}</p>}
+            {subscribers && (
+              <>
+                <div className="flex items-center justify-between gap-4">
+                  <input
+                    className="form-input w-full max-w-xs"
+                    placeholder="Search by email…"
+                    value={subscriberSearch}
+                    onChange={(e) => setSubscriberSearch(e.target.value)}
+                  />
+                  <p className="text-ink-muted text-xs shrink-0">
+                    {subscribers.filter((s) => !s.unsubscribed).length} subscribed
+                    {subscribers.some((s) => s.unsubscribed) && ` · ${subscribers.filter((s) => s.unsubscribed).length} unsubscribed`}
+                    {" "}· {subscribers.length} total
+                  </p>
+                </div>
+                <div className="max-h-96 overflow-y-auto rounded-xl border border-charcoal/10">
+                  <table className="w-full text-sm">
+                    <thead className="bg-charcoal/5 sticky top-0">
+                      <tr>
+                        <th className="text-left px-4 py-2 font-semibold text-ink-muted text-xs uppercase tracking-wider">Email</th>
+                        <th className="text-left px-4 py-2 font-semibold text-ink-muted text-xs uppercase tracking-wider">Name</th>
+                        <th className="text-left px-4 py-2 font-semibold text-ink-muted text-xs uppercase tracking-wider">Status</th>
+                        <th className="text-left px-4 py-2 font-semibold text-ink-muted text-xs uppercase tracking-wider">Joined</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {subscribers
+                        .filter((s) => s.email.toLowerCase().includes(subscriberSearch.trim().toLowerCase()))
+                        .map((s) => (
+                          <tr key={s.email} className="border-t border-charcoal/10">
+                            <td className="px-4 py-2 text-charcoal">{s.email}</td>
+                            <td className="px-4 py-2 text-ink-secondary">{s.firstName || "—"}</td>
+                            <td className="px-4 py-2">
+                              {s.unsubscribed ? (
+                                <span className="text-xs font-semibold text-crimson">Unsubscribed</span>
+                              ) : (
+                                <span className="text-xs font-semibold text-green-700">Subscribed</span>
+                              )}
+                            </td>
+                            <td className="px-4 py-2 text-ink-muted text-xs">
+                              {s.createdAt ? new Date(s.createdAt).toLocaleDateString() : "—"}
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
