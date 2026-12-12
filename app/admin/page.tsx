@@ -299,14 +299,33 @@ export default function AdminPage() {
   const [removeStatus, setRemoveStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [removeResult, setRemoveResult] = useState("");
   const [announceError, setAnnounceError] = useState("");
-  const [subscribers, setSubscribers] = useState<{ email: string; firstName: string; unsubscribed: boolean; createdAt: string }[] | null>(null);
+  const [subscribers, setSubscribers] = useState<{ email: string; firstName: string; unsubscribed: boolean; createdAt: string; attended: boolean }[] | null>(null);
   const [subscribersStatus, setSubscribersStatus] = useState<"idle" | "loading" | "error">("idle");
   const [subscribersError, setSubscribersError] = useState("");
   const [subscriberSearch, setSubscriberSearch] = useState("");
+  const [campaignSubject, setCampaignSubject] = useState("");
+  const [campaignMessage, setCampaignMessage] = useState("");
+  const [campaignSegments, setCampaignSegments] = useState<Record<"full_list" | "never_attended" | "past_customers", boolean>>({
+    full_list: false,
+    never_attended: false,
+    past_customers: false,
+  });
+  const [campaignId, setCampaignId] = useState<string | null>(null);
+  const [campaignPreview, setCampaignPreview] = useState<{ uniqueRecipients: number; breakdown: Record<string, number> } | null>(null);
+  const [campaignPreviewStatus, setCampaignPreviewStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [campaignPreviewError, setCampaignPreviewError] = useState("");
+  const [campaignSendStatus, setCampaignSendStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [campaignSendResult, setCampaignSendResult] = useState("");
   const attendanceRef = useRef<Record<string, string>>({});
   const notesRef = useRef<Record<string, string>>({});
   useEffect(() => { attendanceRef.current = attendance; }, [attendance]);
   useEffect(() => { notesRef.current = notes; }, [notes]);
+
+  // Any change to the campaign's content or audience invalidates the last
+  // recipient-count preview, so Send always reflects what's about to go out.
+  useEffect(() => {
+    setCampaignPreview(null);
+  }, [campaignSubject, campaignMessage, campaignSegments]);
 
   useEffect(() => {
     try {
@@ -1068,6 +1087,7 @@ export default function AdminPage() {
                         <th className="text-left px-4 py-2 font-semibold text-ink-muted text-xs uppercase tracking-wider">Email</th>
                         <th className="text-left px-4 py-2 font-semibold text-ink-muted text-xs uppercase tracking-wider">Name</th>
                         <th className="text-left px-4 py-2 font-semibold text-ink-muted text-xs uppercase tracking-wider">Status</th>
+                        <th className="text-left px-4 py-2 font-semibold text-ink-muted text-xs uppercase tracking-wider">Attended?</th>
                         <th className="text-left px-4 py-2 font-semibold text-ink-muted text-xs uppercase tracking-wider">Joined</th>
                       </tr>
                     </thead>
@@ -1085,6 +1105,7 @@ export default function AdminPage() {
                                 <span className="text-xs font-semibold text-green-700">Subscribed</span>
                               )}
                             </td>
+                            <td className="px-4 py-2 text-ink-muted text-xs">{s.attended ? "Yes" : "No"}</td>
                             <td className="px-4 py-2 text-ink-muted text-xs">
                               {s.createdAt ? new Date(s.createdAt).toLocaleDateString() : "—"}
                             </td>
@@ -1095,6 +1116,158 @@ export default function AdminPage() {
                 </div>
               </>
             )}
+          </div>
+        </div>
+
+        {/* Send a campaign to one or more audience segments, deduped */}
+        <div className="mt-12">
+          <div className="mb-4">
+            <h2 className="font-display text-xl text-charcoal">Send Campaign</h2>
+            <p className="text-ink-muted text-xs mt-0.5">
+              Pick one or more audiences below. Someone in more than one gets the email only once.
+              Unsubscribed contacts are always excluded.
+            </p>
+          </div>
+          <div className="bg-cream-light border border-charcoal/10 rounded-2xl p-5 space-y-4">
+            <div className="grid sm:grid-cols-3 gap-3">
+              {(
+                [
+                  { key: "full_list" as const, label: "Full Subscriber List" },
+                  { key: "never_attended" as const, label: "Never Attended a Workshop" },
+                  { key: "past_customers" as const, label: "Past Workshop Customers" },
+                ]
+              ).map(({ key, label }) => (
+                <label
+                  key={key}
+                  className={`flex items-center gap-2.5 rounded-xl border-2 px-4 py-3 cursor-pointer transition-colors ${
+                    campaignSegments[key] ? "border-crimson bg-crimson/8" : "border-charcoal/10 bg-white"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={campaignSegments[key]}
+                    onChange={(e) => setCampaignSegments((prev) => ({ ...prev, [key]: e.target.checked }))}
+                    className="w-4 h-4 accent-crimson shrink-0"
+                  />
+                  <span className="text-sm font-medium text-charcoal">{label}</span>
+                </label>
+              ))}
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1 block">Subject Line</label>
+              <input
+                className="form-input w-full"
+                placeholder="e.g. New date just dropped, register now!"
+                value={campaignSubject}
+                onChange={(e) => setCampaignSubject(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1 block">Message</label>
+              <textarea
+                rows={5}
+                className="form-input w-full resize-none"
+                placeholder="Write your campaign message…"
+                value={campaignMessage}
+                onChange={(e) => setCampaignMessage(e.target.value)}
+              />
+            </div>
+
+            {campaignPreviewStatus === "error" && <p className="text-crimson text-sm">{campaignPreviewError}</p>}
+
+            {campaignPreview && (
+              <div className="bg-white border border-charcoal/10 rounded-xl px-4 py-3">
+                <p className="text-charcoal text-sm font-semibold">
+                  {campaignPreview.uniqueRecipients} unique recipient{campaignPreview.uniqueRecipients === 1 ? "" : "s"} will receive this email
+                </p>
+                <p className="text-ink-muted text-xs mt-1">
+                  {Object.entries(campaignPreview.breakdown)
+                    .filter(([, n]) => n > 0)
+                    .map(([seg, n]) => `${n} in ${seg.replace(/_/g, " ")}`)
+                    .join(" · ")}
+                </p>
+              </div>
+            )}
+
+            {campaignSendStatus === "success" && <p className="text-green-700 text-sm font-semibold">{campaignSendResult}</p>}
+            {campaignSendStatus === "error" && <p className="text-crimson text-sm">{campaignSendResult}</p>}
+
+            <div className="flex gap-3">
+              <button
+                disabled={
+                  !campaignSubject.trim() ||
+                  !campaignMessage.trim() ||
+                  !Object.values(campaignSegments).some(Boolean) ||
+                  campaignPreviewStatus === "loading"
+                }
+                onClick={async () => {
+                  setCampaignPreviewStatus("loading");
+                  setCampaignPreviewError("");
+                  setCampaignSendStatus("idle");
+                  try {
+                    const selected = (Object.keys(campaignSegments) as (keyof typeof campaignSegments)[]).filter(
+                      (k) => campaignSegments[k]
+                    );
+                    const res = await fetch(`/api/admin/send-campaign?password=${encodeURIComponent(password)}`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ segments: selected, dryRun: true }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || "Failed");
+                    setCampaignPreview({ uniqueRecipients: data.uniqueRecipients, breakdown: data.breakdown });
+                    setCampaignId(crypto.randomUUID());
+                    setCampaignPreviewStatus("idle");
+                  } catch (err: unknown) {
+                    setCampaignPreviewError(err instanceof Error ? err.message : "Something went wrong.");
+                    setCampaignPreviewStatus("error");
+                  }
+                }}
+                className="btn-secondary px-6 py-2 disabled:opacity-50"
+              >
+                {campaignPreviewStatus === "loading" ? "Counting…" : "Preview Recipients"}
+              </button>
+              <button
+                disabled={!campaignPreview || !campaignId || campaignSendStatus === "loading"}
+                onClick={async () => {
+                  if (!campaignId) return;
+                  setCampaignSendStatus("loading");
+                  setCampaignSendResult("");
+                  try {
+                    const selected = (Object.keys(campaignSegments) as (keyof typeof campaignSegments)[]).filter(
+                      (k) => campaignSegments[k]
+                    );
+                    const res = await fetch(`/api/admin/send-campaign?password=${encodeURIComponent(password)}`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ segments: selected, subject: campaignSubject, message: campaignMessage, campaignId }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || "Failed");
+                    setCampaignSendResult(
+                      `Sent to ${data.sent} of ${data.total} unique recipients${data.failed ? ` (${data.failed} failed)` : ""}.`
+                    );
+                    setCampaignSendStatus("success");
+                    setCampaignSubject("");
+                    setCampaignMessage("");
+                    setCampaignSegments({ full_list: false, never_attended: false, past_customers: false });
+                    setCampaignPreview(null);
+                    setCampaignId(null);
+                  } catch (err: unknown) {
+                    setCampaignSendResult(err instanceof Error ? err.message : "Something went wrong.");
+                    setCampaignSendStatus("error");
+                  }
+                }}
+                className="btn-primary px-6 py-2 disabled:opacity-50"
+              >
+                {campaignSendStatus === "loading"
+                  ? "Sending…"
+                  : campaignPreview
+                  ? `Send to ${campaignPreview.uniqueRecipients}`
+                  : "Preview First"}
+              </button>
+            </div>
           </div>
         </div>
 

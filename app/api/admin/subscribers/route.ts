@@ -1,5 +1,7 @@
+import Stripe from "stripe";
 import { Resend } from "resend";
 import { NextRequest, NextResponse } from "next/server";
+import { fetchAllSubscribers, fetchAllAttendeeEmails } from "@/lib/campaign";
 
 export async function GET(request: NextRequest) {
   const password = request.nextUrl.searchParams.get("password");
@@ -16,25 +18,26 @@ export async function GET(request: NextRequest) {
 
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
-    const { data, error } = await resend.contacts.list({
-      audienceId: process.env.RESEND_AUDIENCE_ID,
-    });
-    if (error) {
-      return NextResponse.json({ error: error.message || "Failed to list subscribers." }, { status: 500 });
-    }
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
-    const subscribers = (data?.data || [])
-      .map((c) => ({
-        email: c.email,
-        firstName: c.first_name || "",
-        unsubscribed: c.unsubscribed,
-        createdAt: c.created_at,
+    const [subs, attendeeEmails] = await Promise.all([
+      fetchAllSubscribers(resend, process.env.RESEND_AUDIENCE_ID),
+      fetchAllAttendeeEmails(stripe),
+    ]);
+
+    const subscribers = subs
+      .map((s) => ({
+        email: s.rawEmail,
+        firstName: s.firstName,
+        unsubscribed: s.unsubscribed,
+        createdAt: s.createdAt,
+        attended: attendeeEmails.has(s.email),
       }))
       .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 
     return NextResponse.json({ subscribers });
   } catch (error) {
     console.error("List subscribers error:", error);
-    return NextResponse.json({ error: "Failed to list subscribers." }, { status: 500 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Failed to list subscribers." }, { status: 500 });
   }
 }
