@@ -16,9 +16,12 @@ import { getVisibleWorkshopDates } from "@/lib/slots";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.houstonskateproject.org";
 const VALID_SEGMENTS: SegmentKey[] = ["full_list", "never_attended", "past_customers", "past_customers_excl_current"];
 
-// Sending is paced to respect Resend's rate limit, so give this route
-// more time on hosts that support a longer serverless function duration.
-export const maxDuration = 60;
+// Emails go out in batches of up to 100 (one Resend API call per batch)
+// instead of one call per recipient, so a large list doesn't run the
+// serverless function past its time limit. Still give it the most room
+// the host allows.
+export const maxDuration = 300;
+const BATCH_SIZE = 100;
 
 export async function POST(request: NextRequest) {
   const password = request.nextUrl.searchParams.get("password");
@@ -94,62 +97,77 @@ export async function POST(request: NextRequest) {
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const escapedMessage = String(message).replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-    const sendOne = (sub: SubscriberRecord) => {
+    const emailFor = (sub: SubscriberRecord) => {
       const greeting = sub.firstName ? `Hey ${sub.firstName}!` : "Hey!";
-      return resend.emails.send(
-        {
-          from: "Houston Skate Project <info@houstonskateproject.org>",
-          to: sub.rawEmail,
-          subject,
-          html: `
-            <div style="font-family:sans-serif;max-width:500px;margin:0 auto;background:#F5EDD9;padding:32px;border-radius:16px">
-              <div style="text-align:center;margin-bottom:24px">
-                <img src="${SITE_URL}/logo.png" alt="Houston Skate Project" width="180" style="display:block;margin:0 auto 16px;border-radius:12px" />
-              </div>
-
-              <div style="background:white;border-radius:12px;padding:24px;margin-bottom:20px;border:1px solid rgba(28,28,28,0.1)">
-                <p style="font-size:14px;color:#1C1C1C;margin:0 0 12px">${greeting}</p>
-                <div style="font-size:14px;color:#1C1C1C;line-height:1.7;white-space:pre-line">${escapedMessage}</div>
-              </div>
-
-              <div style="text-align:center;padding:16px;background:#8B5E3C;border-radius:12px;margin-bottom:20px">
-                <a href="${SITE_URL}/#tickets" style="color:white;font-size:16px;font-weight:bold;text-decoration:none">Register Now →</a>
-              </div>
-
-              <p style="text-align:center;font-size:11px;color:#8A8A8A;margin:0">
-                Questions? info@houstonskateproject.org
-                <br/><br/>
-                <a href="${SITE_URL}/unsubscribe?email=${encodeURIComponent(sub.rawEmail)}" style="color:#8A8A8A">Unsubscribe</a>
-              </p>
+      return {
+        from: "Houston Skate Project <info@houstonskateproject.org>",
+        to: sub.rawEmail,
+        subject,
+        html: `
+          <div style="font-family:sans-serif;max-width:500px;margin:0 auto;background:#F5EDD9;padding:32px;border-radius:16px">
+            <div style="text-align:center;margin-bottom:24px">
+              <img src="${SITE_URL}/logo.png" alt="Houston Skate Project" width="180" style="display:block;margin:0 auto 16px;border-radius:12px" />
             </div>
-          `,
-        },
-        // Pinning the idempotency key to this specific campaign + recipient
-        // means a retried or accidentally-resubmitted request for the same
-        // campaign can't send this person a second copy — Resend recognizes
-        // the repeat key and returns the original send instead of a new one.
-        { idempotencyKey: `${campaignId}:${sub.email}` }
-      );
+
+            <div style="background:white;border-radius:12px;padding:24px;margin-bottom:20px;border:1px solid rgba(28,28,28,0.1)">
+              <p style="font-size:14px;color:#1C1C1C;margin:0 0 12px">${greeting}</p>
+              <div style="font-size:14px;color:#1C1C1C;line-height:1.7;white-space:pre-line">${escapedMessage}</div>
+            </div>
+
+            <div style="text-align:center;padding:16px;background:#8B5E3C;border-radius:12px;margin-bottom:20px">
+              <a href="${SITE_URL}/#tickets" style="color:white;font-size:16px;font-weight:bold;text-decoration:none">Register Now →</a>
+            </div>
+
+            <p style="text-align:center;font-size:11px;color:#8A8A8A;margin:0">
+              Questions? info@houstonskateproject.org
+              <br/><br/>
+              <a href="${SITE_URL}/unsubscribe?email=${encodeURIComponent(sub.rawEmail)}" style="color:#8A8A8A">Unsubscribe</a>
+            </p>
+          </div>
+        `,
+      };
     };
+
+    const allRecipients = [...recipients.values()];
+    const batches: SubscriberRecord[][] = [];
+    for (let i = 0; i < allRecipients.length; i += BATCH_SIZE) {
+      batches.push(allRecipients.slice(i, i + BATCH_SIZE));
+    }
 
     let sent = 0;
     let failed = 0;
     const errors: string[] = [];
 
-    for (const sub of recipients.values()) {
+    for (let i = 0; i < batches.length; i++) {
+      const batch = batches[i];
+      // One idempotency key per batch (not per recipient) — Resend's batch
+      // endpoint only accepts a single key for the whole call. Retrying or
+      // resubmitting the same campaign reuses the same batch grouping, so
+      // the same key covers the same recipients and nobody gets resent.
+      const idempotencyKey = `${campaignId}:batch:${i}`;
       try {
-        let { error } = await sendOne(sub);
+        let { data, error } = await resend.batch.send(
+          batch.map((sub) => emailFor(sub)),
+          { idempotencyKey }
+        );
         if (error && (error as { statusCode?: number }).statusCode === 429) {
-          await sleep(1200);
-          ({ error } = await sendOne(sub));
+          await sleep(1500);
+          ({ data, error } = await resend.batch.send(batch.map((sub) => emailFor(sub)), { idempotencyKey }));
         }
         if (error) throw new Error(error.message || "Resend error");
-        sent++;
+        const results = data?.data || [];
+        for (let j = 0; j < batch.length; j++) {
+          if (results[j]?.id) sent++;
+          else {
+            failed++;
+            errors.push(`${batch[j].rawEmail}: no id returned`);
+          }
+        }
       } catch (err) {
-        failed++;
-        errors.push(`${sub.rawEmail}: ${err instanceof Error ? err.message : "unknown error"}`);
+        failed += batch.length;
+        for (const sub of batch) errors.push(`${sub.rawEmail}: ${err instanceof Error ? err.message : "unknown error"}`);
       }
-      await sleep(550); // stay under ~2 requests/sec
+      if (i < batches.length - 1) await sleep(600); // stay under Resend's rate limit between batch calls
     }
 
     return NextResponse.json({ success: true, total: recipients.size, sent, failed, errors, breakdown });

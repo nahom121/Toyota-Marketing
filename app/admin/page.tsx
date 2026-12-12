@@ -3,6 +3,19 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Download, RefreshCw, Lock, Users, Ticket, DollarSign, ArrowRight, Trash2, Plus, ChevronDown } from "lucide-react";
 
+// A serverless timeout/crash returns the host's own plain-text error page
+// instead of JSON (e.g. Vercel's "An error occurred with your deployment") —
+// res.json() throws a confusing "Unexpected token" on that. Fall back to a
+// readable message instead of letting that raw parse error surface.
+async function parseJsonSafe(res: Response): Promise<{ error?: string; [key: string]: unknown }> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { error: res.ok ? "Unexpected response from the server." : `Request failed (${res.status}). The request may have timed out — try a smaller audience or try again.` };
+  }
+}
+
 type Transfer = {
   id: string;
   name: string;
@@ -1216,9 +1229,9 @@ export default function AdminPage() {
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ segments: selected, dryRun: true }),
                     });
-                    const data = await res.json();
+                    const data = await parseJsonSafe(res);
                     if (!res.ok) throw new Error(data.error || "Failed");
-                    setCampaignPreview({ uniqueRecipients: data.uniqueRecipients, breakdown: data.breakdown });
+                    setCampaignPreview({ uniqueRecipients: data.uniqueRecipients as number, breakdown: data.breakdown as Record<string, number> });
                     setCampaignId(crypto.randomUUID());
                     setCampaignPreviewStatus("idle");
                   } catch (err: unknown) {
@@ -1245,7 +1258,7 @@ export default function AdminPage() {
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ segments: selected, subject: campaignSubject, message: campaignMessage, campaignId }),
                     });
-                    const data = await res.json();
+                    const data = await parseJsonSafe(res);
                     if (!res.ok) throw new Error(data.error || "Failed");
                     setCampaignSendResult(
                       `Sent to ${data.sent} of ${data.total} unique recipients${data.failed ? ` (${data.failed} failed)` : ""}.`
